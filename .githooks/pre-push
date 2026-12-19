@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stops a direct push to main. Use a branch and a pull request.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Stopped: don't push to main. Make a branch and open a pull request."
+    exit 1
+  fi
+done

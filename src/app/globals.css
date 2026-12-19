@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* PostOne colours, from Post-one-document/brand/colors.css. Violet is the primary colour. */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-dm-sans), var(--font-kantumruy), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Post status: always show the word too, never the colour alone */
+  --color-live: var(--live);
+  --color-live-bg: var(--live-bg);
+  --color-progress: var(--progress);
+  --color-progress-bg: var(--progress-bg);
+  --color-action: var(--action);
+  --color-action-bg: var(--action-bg);
+  --color-failed: var(--failed);
+  --color-failed-bg: var(--failed-bg);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #f5f4f8; /* Mist */
+  --foreground: #15132b; /* Ink */
+  --card: #ffffff;
+  --card-foreground: #15132b;
+  --popover: #ffffff;
+  --popover-foreground: #15132b;
+  --primary: #7c3aed; /* Violet */
+  --primary-hover: #6d28d9;
+  --primary-foreground: #ffffff; /* text on Violet is always white */
+  --secondary: #ede9fe; /* Violet soft */
+  --secondary-foreground: #6d28d9;
+  --muted: #f5f4f8;
+  --muted-foreground: #5e5b73;
+  --accent: #ede9fe;
+  --accent-foreground: #6d28d9;
+  --destructive: #b4232a;
+  --border: #e4e2ec;
+  --input: #8f8ba3;
+  --ring: #6d28d9;
+  --chart-1: #7c3aed;
+  --chart-2: #a78bfa;
+  --chart-3: #6d28d9;
+  --chart-4: #c4b5fd;
+  --chart-5: #4c1d95;
+  --radius: 0.75rem;
+  --sidebar: #15132b;
+  --sidebar-foreground: #c9c5d9;
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2a2745;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2a2745;
+  --sidebar-ring: #a78bfa;
+
+  --live: #0a7064;
+  --live-bg: #d8f4ef;
+  --progress: #1d5fb8;
+  --progress-bg: #dceafb;
+  --action: #9a3d00;
+  --action-bg: #ffe4d3;
+  --failed: #b4232a;
+  --failed-bg: #fce0e1;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
