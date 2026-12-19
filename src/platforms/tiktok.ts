@@ -26,10 +26,7 @@ export const tiktokRules: PlatformRules<"tiktok"> = {
         "This TikTok account doesn't allow that choice. Choose again.",
       caption.length > limit(kind) && `The caption is longer than TikTok allows (${limit(kind).toLocaleString("en")}).`,
       kind === "photo" && media.count > 35 && "TikTok takes at most 35 photos.",
-      kind === "video" &&
-        media.video &&
-        media.video.seconds < 3 &&
-        "TikTok videos must be at least 3 seconds.",
+      kind === "video" && media.video && media.video.seconds < 3 && "TikTok videos must be at least 3 seconds.",
       kind === "video" &&
         media.video &&
         max !== undefined &&

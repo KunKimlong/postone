@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Example settings: copy this file to .env.local
 !.env.example
+
+# worker build
+/dist

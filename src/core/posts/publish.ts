@@ -34,7 +34,9 @@ export const postSchema = z.object({
   kind: z.enum(["video", "photo", "text"]),
   caption: z.string().max(63_206),
   targets: z.array(targetSchema).min(1, "Choose at least one place to post."),
-  video: z.object({ width: z.number().positive(), height: z.number().positive(), seconds: z.number().positive() }).optional(),
+  video: z
+    .object({ width: z.number().positive(), height: z.number().positive(), seconds: z.number().positive() })
+    .optional(),
 });
 
 export type PostInput = z.infer<typeof postSchema>;

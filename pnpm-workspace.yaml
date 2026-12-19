@@ -1,4 +1,7 @@
+# Install scripts are off unless a package really needs one (Technology, section 4).
 allowBuilds:
+  esbuild: false
+  msgpackr-extract: false
   sharp: false
   unrs-resolver: false
 saveExact: true

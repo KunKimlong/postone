@@ -35,7 +35,7 @@ export function AppSidebar({ accountsUsed, accountsLimit }: { accountsUsed: numb
   const percent = Math.round((accountsUsed / accountsLimit) * 100);
 
   return (
-    <aside className="flex w-full flex-col gap-6 bg-sidebar px-4 py-6 text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0">
+    <aside className="bg-sidebar text-sidebar-foreground flex w-full flex-col gap-6 px-4 py-6 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0">
       <Logo className="px-2 text-white" />
 
       <nav aria-label="Main" className="flex flex-row flex-wrap gap-1 md:flex-col">
@@ -44,10 +44,10 @@ export function AppSidebar({ accountsUsed, accountsLimit }: { accountsUsed: numb
           const base = "flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-[15px] font-medium";
           if (!ready) {
             return (
-              <span key={href} aria-disabled="true" className={cn(base, "cursor-default text-sidebar-foreground/60")}>
+              <span key={href} aria-disabled="true" className={cn(base, "text-sidebar-foreground/60 cursor-default")}>
                 <Icon className="size-5" aria-hidden="true" />
                 {label}
-                <span className="ml-auto hidden rounded-full bg-sidebar-accent px-2 py-0.5 text-[11px] font-semibold md:inline">
+                <span className="bg-sidebar-accent ml-auto hidden rounded-full px-2 py-0.5 text-[11px] font-semibold md:inline">
                   Soon
                 </span>
               </span>
@@ -60,9 +60,9 @@ export function AppSidebar({ accountsUsed, accountsLimit }: { accountsUsed: numb
               aria-current={active ? "page" : undefined}
               className={cn(
                 base,
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring",
+                "focus-visible:outline-sidebar-ring focus-visible:outline-2 focus-visible:outline-offset-2",
                 active
-                  ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground font-semibold"
                   : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
               )}
             >
@@ -73,7 +73,7 @@ export function AppSidebar({ accountsUsed, accountsLimit }: { accountsUsed: numb
         })}
       </nav>
 
-      <div className="mt-auto hidden rounded-2xl bg-sidebar-accent p-4 text-sm md:block">
+      <div className="bg-sidebar-accent mt-auto hidden rounded-2xl p-4 text-sm md:block">
         <p className="mb-1 text-[15px] font-bold text-white">Business plan</p>
         <p>
           {accountsUsed} of {accountsLimit} accounts
@@ -86,7 +86,7 @@ export function AppSidebar({ accountsUsed, accountsLimit }: { accountsUsed: numb
           aria-valuemin={0}
           aria-valuemax={accountsLimit}
         >
-          <div className="h-1.5 rounded-full bg-chart-2" style={{ width: `${percent}%` }} />
+          <div className="bg-chart-2 h-1.5 rounded-full" style={{ width: `${percent}%` }} />
         </div>
       </div>
     </aside>

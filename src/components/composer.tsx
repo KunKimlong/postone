@@ -27,7 +27,11 @@ import { api } from "@/lib/api";
 import { useAccounts } from "@/lib/use-accounts";
 
 type VideoInfo = NonNullable<MediaInfo["video"]>;
-type Outcome = { platform: Platform; attemptId?: string; answer: PublishAnswer | { kind: "refused"; problems: string[] } };
+type Outcome = {
+  platform: Platform;
+  attemptId?: string;
+  answer: PublishAnswer | { kind: "refused"; problems: string[] };
+};
 
 const KINDS: { kind: PostKind; label: string; icon: typeof FileVideo }[] = [
   { kind: "video", label: "Video", icon: FileVideo },
@@ -58,13 +62,13 @@ export function Composer() {
   const { state } = useAccounts();
   if (state.status === "loading") {
     return (
-      <p className="flex items-center gap-2 text-muted-foreground">
+      <p className="text-muted-foreground flex items-center gap-2">
         <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading your accounts…
       </p>
     );
   }
   if (state.status === "no-key") return <NoKeyNotice />;
-  if (state.status === "error") return <p className="font-semibold text-failed">{state.message}</p>;
+  if (state.status === "error") return <p className="text-failed font-semibold">{state.message}</p>;
   return (
     <>
       {state.testMode && <TestModeNotice />}
@@ -81,7 +85,12 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
   const [caption, setCaption] = useState("");
   const [chosen, setChosen] = useState<Record<Platform, boolean>>({ facebook: false, tiktok: false, telegram: false });
   const [pageId, setPageId] = useState(accounts.facebookPages.length === 1 ? accounts.facebookPages[0].id : "");
-  const [tiktok, setTiktok] = useState<TikTokOptions>({ privacy: "", allowComments: false, allowDuet: false, allowStitch: false });
+  const [tiktok, setTiktok] = useState<TikTokOptions>({
+    privacy: "",
+    allowComments: false,
+    allowDuet: false,
+    allowStitch: false,
+  });
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
@@ -187,7 +196,7 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
                   aria-checked={kind === k}
                   onClick={() => changeKind(k)}
                   className={cn(
-                    "flex min-h-11 items-center gap-2 rounded-xl border px-4 text-[15px] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+                    "focus-visible:ring-ring/40 flex min-h-11 items-center gap-2 rounded-xl border px-4 text-[15px] font-semibold outline-none focus-visible:ring-3",
                     kind === k ? "border-primary bg-secondary text-secondary-foreground" : "bg-card hover:bg-muted",
                   )}
                 >
@@ -209,10 +218,10 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
                   accept={kind === "video" ? "video/*" : "image/*"}
                   multiple={kind === "photo"}
                   onChange={(e) => void chooseFiles(e.target.files)}
-                  className="text-[15px] file:mr-3 file:h-10 file:cursor-pointer file:rounded-lg file:border file:border-input file:bg-card file:px-4 file:font-semibold"
+                  className="file:border-input file:bg-card text-[15px] file:mr-3 file:h-10 file:cursor-pointer file:rounded-lg file:border file:px-4 file:font-semibold"
                 />
                 {files.length > 0 && (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-muted-foreground text-sm">
                     {kind === "video" && files[0]
                       ? `${files[0].name} · ${mb(files[0].size)}${
                           video ? ` · ${Math.round(video.seconds)} s · ${video.width}×${video.height}` : ""
@@ -221,11 +230,11 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
                   </p>
                 )}
                 {kind === "video" && video && chosen.facebook && !blocked.facebook && (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-muted-foreground text-sm">
                     On Facebook this will be a <b>{facebookVideoType(video) === "REELS" ? "Reel" : "normal video"}</b>.
                   </p>
                 )}
-                {fileError && <p className="text-sm font-semibold text-failed">{fileError}</p>}
+                {fileError && <p className="text-failed text-sm font-semibold">{fileError}</p>}
               </div>
             )}
 
@@ -239,10 +248,17 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
                 onChange={(e) => setCaption(e.target.value)}
                 rows={6}
                 lang="km"
-                className="w-full rounded-lg border border-input bg-card p-3 text-[15px] leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+                className="border-input bg-card focus-visible:border-ring focus-visible:ring-ring/30 w-full rounded-lg border p-3 text-[15px] leading-relaxed outline-none focus-visible:ring-3"
                 placeholder="Write in Khmer or English"
               />
-              <p className={cn("text-sm", tightest !== null && caption.length > tightest ? "font-semibold text-failed" : "text-muted-foreground")}>
+              <p
+                className={cn(
+                  "text-sm",
+                  tightest !== null && caption.length > tightest
+                    ? "text-failed font-semibold"
+                    : "text-muted-foreground",
+                )}
+              >
                 {caption.length.toLocaleString("en")}
                 {tightest !== null && ` of ${tightest.toLocaleString("en")} characters`}
               </p>
@@ -261,10 +277,12 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
           <CardContent className="flex flex-col gap-3 px-6">
             {PLATFORMS.map((p) => (
               <div key={p} className={cn("rounded-xl border p-3.5", chosen[p] && !blocked[p] && "border-primary")}>
-                <label className={cn("flex min-h-8 items-center gap-3 font-semibold", blocked[p] && "text-muted-foreground")}>
+                <label
+                  className={cn("flex min-h-8 items-center gap-3 font-semibold", blocked[p] && "text-muted-foreground")}
+                >
                   <input
                     type="checkbox"
-                    className="size-5 accent-primary"
+                    className="accent-primary size-5"
                     checked={chosen[p] && !blocked[p]}
                     disabled={Boolean(blocked[p])}
                     onChange={(e) => setChosen((c) => ({ ...c, [p]: e.target.checked }))}
@@ -279,7 +297,7 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
                     <select
                       value={pageId}
                       onChange={(e) => setPageId(e.target.value)}
-                      className="h-11 rounded-lg border border-input bg-card px-3 text-[15px] font-normal"
+                      className="border-input bg-card h-11 rounded-lg border px-3 text-[15px] font-normal"
                     >
                       <option value="">Choose a Page</option>
                       {accounts.facebookPages.map((page) => (
@@ -292,11 +310,16 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
                 )}
 
                 {p === "tiktok" && chosen.tiktok && !blocked.tiktok && (
-                  <TikTokChoices kind={kind} options={tiktok} onChange={setTiktok} allowed={accounts.tiktok?.privacyOptions ?? []} />
+                  <TikTokChoices
+                    kind={kind}
+                    options={tiktok}
+                    onChange={setTiktok}
+                    allowed={accounts.tiktok?.privacyOptions ?? []}
+                  />
                 )}
 
                 {problems[p] && (
-                  <ul className="mt-2 space-y-0.5 text-sm text-failed">
+                  <ul className="text-failed mt-2 space-y-0.5 text-sm">
                     {problems[p]!.map((m) => (
                       <li key={m}>{m}</li>
                     ))}
@@ -305,8 +328,8 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
               </div>
             ))}
             {connected.size < 3 && (
-              <p className="text-sm text-muted-foreground">
-                <Link href="/accounts" className="font-semibold text-foreground underline underline-offset-4">
+              <p className="text-muted-foreground text-sm">
+                <Link href="/accounts" className="text-foreground font-semibold underline underline-offset-4">
                   Connect more accounts
                 </Link>
               </p>
@@ -314,19 +337,18 @@ function ComposerForm({ accounts }: { accounts: AccountsOverview }) {
           </CardContent>
         </Card>
 
-        <Button
-          size="lg"
-          className="h-12 text-base font-bold"
-          disabled={!canSend}
-          onClick={() => void send(selected)}
-        >
-          {sending ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Send className="size-5" aria-hidden="true" />}
+        <Button size="lg" className="h-12 text-base font-bold" disabled={!canSend} onClick={() => void send(selected)}>
+          {sending ? (
+            <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Send className="size-5" aria-hidden="true" />
+          )}
           {sending ? "Sending…" : "Post now"}
         </Button>
         {missingFile && selected.length > 0 && (
-          <p className="text-sm text-muted-foreground">Choose {kind === "video" ? "a video" : "photos"} first.</p>
+          <p className="text-muted-foreground text-sm">Choose {kind === "video" ? "a video" : "photos"} first.</p>
         )}
-        {formError && <p className="text-sm font-semibold text-failed">{formError}</p>}
+        {formError && <p className="text-failed text-sm font-semibold">{formError}</p>}
 
         {attempts.length > 0 && (
           <PostResults
@@ -362,7 +384,7 @@ function TikTokChoices({
             <input
               type="radio"
               name="tiktok-privacy"
-              className="size-4 accent-primary"
+              className="accent-primary size-4"
               checked={options.privacy === value}
               onChange={() => onChange({ ...options, privacy: value })}
             />
@@ -372,11 +394,19 @@ function TikTokChoices({
       </fieldset>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1 font-semibold">Allow people to</legend>
-        <Toggle label="Comment" checked={options.allowComments} onChange={(v) => onChange({ ...options, allowComments: v })} />
+        <Toggle
+          label="Comment"
+          checked={options.allowComments}
+          onChange={(v) => onChange({ ...options, allowComments: v })}
+        />
         {kind === "video" && (
           <>
             <Toggle label="Duet" checked={options.allowDuet} onChange={(v) => onChange({ ...options, allowDuet: v })} />
-            <Toggle label="Stitch" checked={options.allowStitch} onChange={(v) => onChange({ ...options, allowStitch: v })} />
+            <Toggle
+              label="Stitch"
+              checked={options.allowStitch}
+              onChange={(v) => onChange({ ...options, allowStitch: v })}
+            />
           </>
         )}
       </fieldset>
@@ -386,7 +416,7 @@ function TikTokChoices({
           href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
           target="_blank"
           rel="noreferrer"
-          className="font-semibold text-foreground underline underline-offset-4"
+          className="text-foreground font-semibold underline underline-offset-4"
         >
           Music Usage Confirmation
         </a>
@@ -399,9 +429,13 @@ function TikTokChoices({
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex min-h-8 items-center gap-2.5">
-      <input type="checkbox" className="size-4 accent-primary" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        type="checkbox"
+        className="accent-primary size-4"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       {label}
     </label>
   );
 }
-

@@ -19,7 +19,7 @@ export default function DashboardPage() {
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <header className="flex flex-wrap items-center gap-4">
         <div className="mr-auto">
-          <p className="text-[15px] font-medium text-muted-foreground">{business.name}</p>
+          <p className="text-muted-foreground text-[15px] font-medium">{business.name}</p>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
         </div>
         <Link href="/compose" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base font-bold")}>
@@ -27,7 +27,7 @@ export default function DashboardPage() {
           New post
         </Link>
         <span
-          className="grid size-11 place-items-center rounded-full bg-secondary text-[15px] font-bold text-secondary-foreground"
+          className="bg-secondary text-secondary-foreground grid size-11 place-items-center rounded-full text-[15px] font-bold"
           aria-label={`Signed in as ${business.name}`}
         >
           {business.initials}
@@ -37,7 +37,7 @@ export default function DashboardPage() {
       <section aria-label="This week" className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label} className="gap-1 px-5 py-5">
-            <p className="text-[15px] font-medium text-muted-foreground">{s.label}</p>
+            <p className="text-muted-foreground text-[15px] font-medium">{s.label}</p>
             <p className="text-4xl font-bold tracking-tight">{s.value}</p>
             <p className={cn("text-sm font-semibold", s.tone === "good" ? "text-live" : "text-failed")}>{s.change}</p>
           </Card>
@@ -51,24 +51,24 @@ export default function DashboardPage() {
               <h2>Upcoming &amp; recent</h2>
             </CardTitle>
             <CardAction>
-              <span className="text-sm font-semibold text-muted-foreground">Calendar soon</span>
+              <span className="text-muted-foreground text-sm font-semibold">Calendar soon</span>
             </CardAction>
           </CardHeader>
           <CardContent className="px-6">
             <Table className="min-w-[600px] text-[15px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[40%] text-muted-foreground">Post</TableHead>
-                  <TableHead className="w-[17%] text-muted-foreground">When</TableHead>
-                  <TableHead className="w-[27%] text-muted-foreground">Platforms</TableHead>
-                  <TableHead className="w-[16%] text-muted-foreground">Status</TableHead>
+                  <TableHead className="text-muted-foreground w-[40%]">Post</TableHead>
+                  <TableHead className="text-muted-foreground w-[17%]">When</TableHead>
+                  <TableHead className="text-muted-foreground w-[27%]">Platforms</TableHead>
+                  <TableHead className="text-muted-foreground w-[16%]">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {posts.map((post) => (
                   <TableRow key={post.id}>
                     <TableCell className="py-4 font-semibold whitespace-normal">{post.title}</TableCell>
-                    <TableCell className="py-4 text-muted-foreground">{post.when}</TableCell>
+                    <TableCell className="text-muted-foreground py-4">{post.when}</TableCell>
                     <TableCell className="py-4">
                       <PlatformBadges platforms={post.platforms} />
                     </TableCell>
@@ -87,17 +87,17 @@ export default function DashboardPage() {
             <CardHeader className="px-6">
               <CardTitle className="text-lg font-bold">
                 <h2>
-                  Views by platform <span className="font-medium text-muted-foreground">(7 days)</span>
+                  Views by platform <span className="text-muted-foreground font-medium">(7 days)</span>
                 </h2>
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3.5 px-6 text-[15px]">
               {viewsByPlatform.map(({ platform, views }) => (
                 <div key={platform} className="flex items-center gap-3">
-                  <span className="w-20 font-medium text-muted-foreground">{PLATFORM_NAMES[platform]}</span>
-                  <span className="h-5 flex-1 rounded-md bg-muted">
+                  <span className="text-muted-foreground w-20 font-medium">{PLATFORM_NAMES[platform]}</span>
+                  <span className="bg-muted h-5 flex-1 rounded-md">
                     <span
-                      className="block h-5 rounded-md bg-primary"
+                      className="bg-primary block h-5 rounded-md"
                       style={{ width: `${Math.round((views / maxViews) * 100)}%` }}
                     />
                   </span>
@@ -118,13 +118,13 @@ export default function DashboardPage() {
                 <div key={a.id} className="flex min-h-14 items-center gap-3">
                   <div className="flex-1">
                     <p className="text-[15px] font-semibold">{a.name}</p>
-                    <p className="text-[13px] text-muted-foreground">{PLATFORM_NAMES[a.platform]}</p>
+                    <p className="text-muted-foreground text-[13px]">{PLATFORM_NAMES[a.platform]}</p>
                   </div>
                   {a.status === "reconnect" ? (
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-9 rounded-full border-action bg-action-bg px-3.5 text-xs font-bold text-action hover:bg-action-bg/70 hover:text-action"
+                      className="border-action bg-action-bg text-action hover:bg-action-bg/70 hover:text-action h-9 rounded-full px-3.5 text-xs font-bold"
                     >
                       Reconnect
                     </Button>
@@ -138,7 +138,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">Sample data. Real numbers come once the database and posting are built.</p>
+      <p className="text-muted-foreground text-sm">
+        Sample data. Real numbers come once the database and posting are built.
+      </p>
     </div>
   );
 }

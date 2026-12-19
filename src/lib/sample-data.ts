@@ -20,11 +20,35 @@ export const stats: { label: string; value: string; change: string; tone: "good"
 ];
 
 export const posts: { id: string; title: string; when: string; platforms: Platform[]; status: PostStatus }[] = [
-  { id: "p1", title: "New iced latte, 20% off this weekend", when: "Today 19:00", platforms: ["facebook", "instagram", "tiktok"], status: "scheduled" },
-  { id: "p2", title: "Behind the bar: how we roast", when: "Today 12:00", platforms: ["facebook", "instagram", "tiktok", "youtube"], status: "live" },
-  { id: "p3", title: "Opening hours for Pchum Ben", when: "Yesterday", platforms: ["facebook", "instagram"], status: "live" },
+  {
+    id: "p1",
+    title: "New iced latte, 20% off this weekend",
+    when: "Today 19:00",
+    platforms: ["facebook", "instagram", "tiktok"],
+    status: "scheduled",
+  },
+  {
+    id: "p2",
+    title: "Behind the bar: how we roast",
+    when: "Today 12:00",
+    platforms: ["facebook", "instagram", "tiktok", "youtube"],
+    status: "live",
+  },
+  {
+    id: "p3",
+    title: "Opening hours for Pchum Ben",
+    when: "Yesterday",
+    platforms: ["facebook", "instagram"],
+    status: "live",
+  },
   { id: "p4", title: "Customer story: Dara's order", when: "Yesterday", platforms: ["tiktok"], status: "failed" },
-  { id: "p5", title: "Monday menu", when: "Mon 08:00", platforms: ["facebook", "instagram", "tiktok"], status: "scheduled" },
+  {
+    id: "p5",
+    title: "Monday menu",
+    when: "Mon 08:00",
+    platforms: ["facebook", "instagram", "tiktok"],
+    status: "scheduled",
+  },
 ];
 
 export const viewsByPlatform: { platform: Platform; views: number }[] = [

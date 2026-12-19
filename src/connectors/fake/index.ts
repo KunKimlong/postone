@@ -48,7 +48,8 @@ export const fakeConnector: PublisherConnector = {
     const s = sent.get(attemptId);
     if (!s || s.platform !== platform) return { state: "not_found" };
     if (Date.now() - s.at < 6_000) return { state: "publishing" };
-    if (s.caption.includes("#fail")) return { state: "failed", reason: "The platform refused this post (fake).", code: "content_rejected" };
+    if (s.caption.includes("#fail"))
+      return { state: "failed", reason: "The platform refused this post (fake).", code: "content_rejected" };
     // TikTok gives the link late, so show it without one.
     if (platform === "tiktok") return { state: "live" };
     return { state: "live", url: `https://example.com/fake/${platform}/${attemptId}` };

@@ -211,7 +211,11 @@ export const uploadPostConnector: PublisherConnector = {
     // "completed" means finished, not posted: read `success` (Architecture, section 7).
     if (r.success) {
       if (r.fallback_to_inbox) {
-        return { state: "needs_action", reason: "Waiting in your TikTok app. Open TikTok to finish it.", code: "fallback_to_inbox" };
+        return {
+          state: "needs_action",
+          reason: "Waiting in your TikTok app. Open TikTok to finish it.",
+          code: "fallback_to_inbox",
+        };
       }
       return { state: "live", url: r.post_url };
     }

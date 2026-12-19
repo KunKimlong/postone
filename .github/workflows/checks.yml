@@ -1,0 +1,68 @@
+# The checks from Branch Rules, section 6. If one is red, don't merge.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_USER: postone
+          POSTGRES_PASSWORD: postone-ci
+          POSTGRES_DB: postone
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postone" --health-interval 5s --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://postone:postone-ci@127.0.0.1:5432/postone
+      REDIS_URL: redis://127.0.0.1:6379
+      POSTONE_CONNECTOR: fake
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.15.0
+          cache: pnpm
+
+      - name: Install with the locked versions
+        run: pnpm install --frozen-lockfile
+
+      - name: Formatting
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Types
+        run: pnpm typecheck
+
+      - name: Tests, with the fake connector
+        run: pnpm test
+
+      - name: Database changes apply to an empty database
+        run: pnpm db:migrate
+
+      - name: Build the web app
+        run: pnpm build
+
+      - name: Build the worker
+        run: pnpm worker:build

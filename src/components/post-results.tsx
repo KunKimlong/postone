@@ -143,7 +143,7 @@ function AttemptRow({ attempt, onRetry, busy }: { attempt: Attempt; onRetry: (p:
           {word}
         </span>
       </div>
-      <p className="text-sm text-muted-foreground">{view.text}</p>
+      <p className="text-muted-foreground text-sm">{view.text}</p>
       <div className="flex flex-wrap gap-2">
         {view.tone === "live" && view.url && (
           <a

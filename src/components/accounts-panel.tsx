@@ -18,7 +18,7 @@ export function AccountsPanel() {
 
   if (state.status === "loading") {
     return (
-      <p className="flex items-center gap-2 text-muted-foreground">
+      <p className="text-muted-foreground flex items-center gap-2">
         <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading accounts…
       </p>
     );
@@ -27,7 +27,7 @@ export function AccountsPanel() {
   if (state.status === "error") {
     return (
       <Card className="gap-3 px-6 py-5">
-        <p className="font-semibold text-failed">{state.message}</p>
+        <p className="text-failed font-semibold">{state.message}</p>
         <Button variant="outline" className="w-fit" onClick={() => void reload()}>
           Try again
         </Button>
@@ -51,18 +51,18 @@ function AccountRow({ data, platform }: { data: AccountsOverview; platform: Plat
     <div className="flex min-h-14 items-center gap-3 border-t py-2 first:border-t-0">
       <div className="flex-1">
         <p className="font-semibold">{PLATFORM_NAMES[platform]}</p>
-        <p className="text-sm text-muted-foreground">{account ? account.name : "Not connected"}</p>
+        <p className="text-muted-foreground text-sm">{account ? account.name : "Not connected"}</p>
       </div>
       {account?.isTest ? (
-        <span className="rounded-full bg-progress-bg px-3 py-1 text-xs font-bold text-progress">Test account</span>
+        <span className="bg-progress-bg text-progress rounded-full px-3 py-1 text-xs font-bold">Test account</span>
       ) : account ? (
         account.needsReconnect ? (
-          <span className="rounded-full bg-action-bg px-3 py-1 text-xs font-bold text-action">Reconnect</span>
+          <span className="bg-action-bg text-action rounded-full px-3 py-1 text-xs font-bold">Reconnect</span>
         ) : (
-          <span className="rounded-full bg-live-bg px-3 py-1 text-xs font-bold text-live">Connected</span>
+          <span className="bg-live-bg text-live rounded-full px-3 py-1 text-xs font-bold">Connected</span>
         )
       ) : (
-        <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold text-muted-foreground">Not connected</span>
+        <span className="bg-muted text-muted-foreground rounded-full px-3 py-1 text-xs font-bold">Not connected</span>
       )}
     </div>
   );
@@ -104,28 +104,32 @@ function ConnectCard({ data, onReload }: { data: AccountsOverview; onReload: () 
         <div>
           <AccountRow data={data} platform="facebook" />
           {data.facebookPages.length > 0 && (
-            <p className="pb-2 text-sm text-muted-foreground">
+            <p className="text-muted-foreground pb-2 text-sm">
               Pages: {data.facebookPages.map((p) => p.name).join(", ")}
             </p>
           )}
-          {data.facebookPagesProblem && <p className="pb-2 text-sm text-action">{data.facebookPagesProblem}</p>}
+          {data.facebookPagesProblem && <p className="text-action pb-2 text-sm">{data.facebookPagesProblem}</p>}
           <AccountRow data={data} platform="tiktok" />
           {data.tiktok && (
-            <p className="pb-2 text-sm text-muted-foreground">
+            <p className="text-muted-foreground pb-2 text-sm">
               Who can see posts:{" "}
               {data.tiktok.privacyOptions.map((o) => TIKTOK_PRIVACY_NAMES[o] ?? o).join(", ") || "no choices"}
             </p>
           )}
-          {data.tiktokProblem && <p className="pb-2 text-sm text-action">{data.tiktokProblem}</p>}
+          {data.tiktokProblem && <p className="text-action pb-2 text-sm">{data.tiktokProblem}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button size="lg" className="h-11 px-5 text-base font-bold" disabled={busy} onClick={() => void connect()}>
-            {busy ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <ExternalLink className="size-5" aria-hidden="true" />}
+            {busy ? (
+              <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+            ) : (
+              <ExternalLink className="size-5" aria-hidden="true" />
+            )}
             Connect or reconnect
           </Button>
-          <p className="text-sm text-muted-foreground">You come back here when you finish.</p>
+          <p className="text-muted-foreground text-sm">You come back here when you finish.</p>
         </div>
-        {error && <p className="text-sm font-semibold text-failed">{error}</p>}
+        {error && <p className="text-failed text-sm font-semibold">{error}</p>}
       </CardContent>
     </Card>
   );
@@ -169,7 +173,7 @@ function TelegramCard({ data, onConnected }: { data: AccountsOverview; onConnect
       </CardHeader>
       <CardContent className="flex flex-col gap-4 px-6">
         <AccountRow data={data} platform="telegram" />
-        <ol className="list-decimal space-y-1 pl-5 text-[15px] text-muted-foreground">
+        <ol className="text-muted-foreground list-decimal space-y-1 pl-5 text-[15px]">
           <li>In Telegram, open @BotFather, send /newbot and copy the token it gives you.</li>
           <li>Add the bot to your channel or group as an administrator that can post.</li>
           <li>Use @channelname for a public channel. For a private one, use its number, like -1001234567890.</li>
@@ -201,11 +205,18 @@ function TelegramCard({ data, onConnected }: { data: AccountsOverview; onConnect
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="outline" className="h-11 px-5 text-[15px] font-bold" disabled={busy}>
-              {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
+              {busy ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Send className="size-4" aria-hidden="true" />
+              )}
               {data.accounts.some((a) => a.platform === "telegram") ? "Replace Telegram" : "Connect Telegram"}
             </Button>
             {message && (
-              <p role="status" className={message.ok ? "text-sm font-semibold text-live" : "text-sm font-semibold text-failed"}>
+              <p
+                role="status"
+                className={message.ok ? "text-live text-sm font-semibold" : "text-failed text-sm font-semibold"}
+              >
                 {message.text}
               </p>
             )}
