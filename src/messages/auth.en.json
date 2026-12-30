@@ -1,0 +1,70 @@
+{
+  "auth": {
+    "language": "Language",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least {min} characters.",
+    "show": "Show",
+    "hide": "Hide",
+    "wait": "One moment…",
+    "login": {
+      "title": "Log in",
+      "button": "Log in",
+      "forgot": "Forgot your password?",
+      "invited": "PostOne is by invitation only."
+    },
+    "code": {
+      "title": "Enter the code",
+      "text": "Open the authenticator app on your phone and enter the 6-digit code.",
+      "label": "Code",
+      "button": "Continue",
+      "useBackup": "Use a backup code",
+      "useApp": "Use the app instead",
+      "backupLabel": "Backup code",
+      "back": "Start again"
+    },
+    "join": {
+      "title": "Create your account",
+      "text": "You are invited with this email:",
+      "name": "Your name",
+      "button": "Create account",
+      "terms": "By creating an account you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.",
+      "badTitle": "This link doesn't work",
+      "badText": "The invitation was already used, or it is too old. Ask the person who invited you for a new link.",
+      "logIn": "I already have an account"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "text": "Enter your email. We send you a link to choose a new password.",
+      "button": "Send the link",
+      "sentTitle": "Check your email",
+      "sentText": "If this email has an account, a link is on its way. It works for 1 hour. Look in spam too.",
+      "back": "Back to log in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "button": "Save the password",
+      "doneTitle": "Your password is changed",
+      "doneText": "You are logged out on every other device.",
+      "logIn": "Log in",
+      "badText": "This link was already used, or it is older than 1 hour.",
+      "again": "Get a new link"
+    },
+    "problems": {
+      "wrongLogin": "The email or password is wrong.",
+      "wrongCode": "This code is wrong. Try the newest one.",
+      "codeExpired": "It took too long. Log in again.",
+      "tooManyTries": "Too many tries. Wait a few minutes, then try again.",
+      "passwordLength": "The password needs {min} to {max} characters.",
+      "nameMissing": "Enter your name.",
+      "invitationInvalid": "This invitation was already used, or it is too old.",
+      "accountExists": "This email already has an account. Log in instead.",
+      "linkInvalid": "This link was already used, or it is older than 1 hour.",
+      "connectionLost": "No connection. Check your internet and try again.",
+      "notAllowed": "This is not allowed. Reload the page and try again.",
+      "somethingWrong": "Something went wrong. Try again.",
+      "humanCheck": "We couldn't check that you are a person. Try again, or reload the page."
+    }
+  }
+}

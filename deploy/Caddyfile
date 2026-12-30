@@ -1,0 +1,20 @@
+# HTTPS for PostOne. Caddy gets and renews the certificate by itself.
+# No access log: addresses of invitations and password resets are secret.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# The security headers come from the app (next.config.ts).
+	header -Server
+
+	# Photos and videos go straight to R2, so nothing big comes through here.
+	request_body {
+		max_size 2MB
+	}
+
+	# While the web app restarts, wait up to 20 seconds instead of showing an error.
+	reverse_proxy web:3000 {
+		lb_try_duration 20s
+		lb_try_interval 500ms
+	}
+}

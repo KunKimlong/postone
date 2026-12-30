@@ -1,0 +1,18 @@
+#!/bin/bash
+# Shared by backup.sh and restore.sh.
+set -euo pipefail
+umask 077
+
+for name in BACKUP_S3_ENDPOINT BACKUP_ACCESS_KEY_ID BACKUP_SECRET_ACCESS_KEY BACKUP_BUCKET; do
+  if [ -z "${!name:-}" ]; then echo "Set $name in backup.env." >&2; exit 1; fi
+done
+
+export RCLONE_CONFIG=/dev/null
+export RCLONE_CONFIG_STORE_TYPE=s3
+export RCLONE_CONFIG_STORE_PROVIDER="${BACKUP_S3_PROVIDER:-Cloudflare}"
+export RCLONE_CONFIG_STORE_ENDPOINT="$BACKUP_S3_ENDPOINT"
+export RCLONE_CONFIG_STORE_ACCESS_KEY_ID="$BACKUP_ACCESS_KEY_ID"
+export RCLONE_CONFIG_STORE_SECRET_ACCESS_KEY="$BACKUP_SECRET_ACCESS_KEY"
+export RCLONE_CONFIG_STORE_REGION=auto
+export RCLONE_CONFIG_STORE_NO_CHECK_BUCKET=true
+FOLDER="STORE:$BACKUP_BUCKET/database"

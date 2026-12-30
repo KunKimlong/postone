@@ -1,0 +1,18 @@
+# Only what the build needs. Secrets and local data must never get into the image.
+.git
+.github
+.githooks
+.next
+.data
+.env*
+!.env.example
+coverage
+deploy
+dist
+docker-compose.yml
+node_modules
+playwright-report
+test-results
+*.log
+*.md
+*.tsbuildinfo

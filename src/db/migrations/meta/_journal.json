@@ -8,6 +8,34 @@
       "when": 1797676174966,
       "tag": "0000_start",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798464280114,
+      "tag": "0001_remove-delete-after",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798464284091,
+      "tag": "0002_log-in-and-publishing",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798469148627,
+      "tag": "0003_remove-upload-post",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798469158083,
+      "tag": "0004_connect-tiktok",
+      "breakpoints": true
     }
   ]
 }

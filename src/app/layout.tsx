@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, Kantumruy_Pro } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -13,15 +15,18 @@ const kantumruy = Kantumruy_Pro({
   weight: ["500", "600", "700"],
 });
 
-export const metadata: Metadata = {
-  title: "PostOne",
-  description: "Post once to Facebook, TikTok, YouTube and Instagram.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: "PostOne", description: (await getTranslations("site"))("intro") };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = { themeColor: "#7c3aed" };
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${kantumruy.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang={await getLocale()} className={`${dmSans.variable} ${kantumruy.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

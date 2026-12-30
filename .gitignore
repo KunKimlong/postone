@@ -45,3 +45,14 @@ next-env.d.ts
 
 # worker build
 /dist
+
+# local data: test emails and the fake platform
+/.data/
+
+# browser tests
+/test-results/
+/playwright-report/
+
+# server settings, if somebody fills them in here
+/deploy/backup.env
+/deploy/.previous-tag

@@ -1,0 +1,71 @@
+# After the checks on main are green: build the image, then start it on the server (Branch Rules, section 7).
+# It does nothing until the repository variable DEPLOY_ENABLED is "true". Set up: deploy/README.md.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60 # the worker may first finish a big upload, up to 26 minutes
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Build and push the image
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$TAG"
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --tag "$image" .
+          docker push "$image"
+
+      - name: Start it on the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          # The server's own key, copied once by hand. A different server is refused.
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SERVER: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          options=(-i "$HOME/.ssh/deploy" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes)
+
+          # Only the files that describe the server. .env and backup.env stay as they are there.
+          tar -C deploy -cf - compose.yml Caddyfile deploy.sh backup | ssh "${options[@]}" "$SERVER" 'tar -C /opt/postone -xf -'
+
+          # The token works only while this job runs, so the server keeps no key for GitHub.
+          echo "$TOKEN" | ssh "${options[@]}" "$SERVER" "docker login ghcr.io --username '$GITHUB_ACTOR' --password-stdin"
+          ssh "${options[@]}" "$SERVER" "bash /opt/postone/deploy.sh '$TAG'; result=\$?; docker logout ghcr.io; exit \$result"
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf ~/.ssh/deploy

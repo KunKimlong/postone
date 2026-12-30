@@ -1,35 +1,20 @@
-import { accountsConfigured } from "@/core/accounts/accounts";
-import { badRequest, noKey, partnerError, refuseOtherSites } from "@/core/http";
-import { InvalidPostError, postSchema, publishNow } from "@/core/posts/publish";
+import { creatorRoute, readJson } from "@/core/http";
+import { UserError } from "@/core/user-error";
+import { createPost } from "@/core/posts/create";
+import { listPosts } from "@/core/posts/list";
+import { newPostSchema } from "@/core/posts/schema";
 
-// Never log the request: it holds the caption and the files.
+// Never log the request: it holds the caption.
 
-export async function POST(request: Request) {
-  const refused = refuseOtherSites(request);
-  if (refused) return refused;
-  if (!accountsConfigured()) return noKey();
+export const GET = creatorRoute(({ request, creator }) => {
+  const params = new URL(request.url).searchParams;
+  const text = params.get("before");
+  const before = text ? new Date(text) : null;
+  if (before && Number.isNaN(before.getTime())) throw new UserError(400, "invalid");
+  return listPosts(creator.workspace.id, before, (params.get("q") ?? "").trim().slice(0, 100));
+});
 
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    return badRequest("The upload could not be read.");
-  }
-
-  let raw: unknown;
-  try {
-    raw = JSON.parse(String(form.get("post") ?? ""));
-  } catch {
-    return badRequest("The post could not be read.");
-  }
-  const parsed = postSchema.safeParse(raw);
-  if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? "Check the post.");
-
-  const files = form.getAll("files").filter((f): f is File => f instanceof File);
-  try {
-    return Response.json({ outcomes: await publishNow(parsed.data, files) });
-  } catch (e) {
-    if (e instanceof InvalidPostError) return badRequest(e.message);
-    return partnerError(e);
-  }
-}
+export const POST = creatorRoute(
+  async ({ request, creator }) => createPost(creator, await readJson(request, newPostSchema)),
+  "newPost",
+);

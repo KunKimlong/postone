@@ -1,6 +1,7 @@
 import { problems, type MediaInfo, type PlatformRules } from "./types";
 
 const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
+const TEXT_MAX = 63_206;
 
 /**
  * Vertical 9:16, 3–90 s and at least 540×960 is a Reel. Anything else is a normal video.
@@ -8,26 +9,23 @@ const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
  */
 export function facebookVideoType(video: NonNullable<MediaInfo["video"]>): "REELS" | "VIDEO" {
   const { width, height, seconds } = video;
-  const ratio = width / height;
-  const isVertical916 = Math.abs(ratio - 9 / 16) < 0.02;
+  const isVertical916 = Math.abs(width / height - 9 / 16) < 0.02;
   return isVertical916 && seconds >= 3 && seconds <= 90 && width >= 540 && height >= 960 ? "REELS" : "VIDEO";
 }
 
 export const facebookRules: PlatformRules<"facebook"> = {
   platform: "facebook",
+  dailyLimit: 25,
   unsupported: () => null,
-  captionLimit: () => 63_206,
-  check({ kind, caption, media, options, account }) {
+  captionLimit: () => TEXT_MAX,
+  captionSize: (caption) => caption.length,
+  check({ kind, caption, media }) {
     return problems([
-      !options.pageId && "Choose a Facebook Page.",
-      options.pageId &&
-        account.facebookPageIds &&
-        !account.facebookPageIds.includes(options.pageId) &&
-        "This Page is not connected.",
-      caption.length > 63_206 && "The text is longer than Facebook allows (63,206 characters).",
-      kind === "text" && caption.trim() === "" && "Write the text of the post.",
-      kind === "photo" && media.largestBytes > PHOTO_MAX_BYTES && "Facebook takes photos up to 4 MB each.",
-      kind === "video" && !media.video && "The video could not be read. Choose it again.",
+      caption.length > TEXT_MAX && { key: "captionTooLong", values: { max: TEXT_MAX } },
+      kind === "text" && caption.trim() === "" && "textEmpty",
+      kind === "photo" && media.largestBytes > PHOTO_MAX_BYTES && "photoTooBig",
+      kind === "video" && !media.video && "videoUnreadable",
+      kind === "video" && media.video && media.video.seconds > 4 * 3600 && "videoTooLongFacebook",
     ]);
   },
 };

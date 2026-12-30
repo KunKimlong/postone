@@ -9,27 +9,24 @@ on:
 permissions:
   contents: read
 
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  # The same PostgreSQL, Redis and storage as on your computer (docker-compose.yml). These are not secrets.
+  APP_URL: http://127.0.0.1:5000
+  DATABASE_URL: postgres://postone:postone-local-only@127.0.0.1:5440/postone
+  ADMIN_DATABASE_URL: postgres://postone_admin:postone-admin-local-only@127.0.0.1:5440/postone
+  REDIS_URL: redis://127.0.0.1:6390
+  AUTH_SECRET: only-for-the-checks-only-for-the-checks
+  POSTONE_CONNECTOR: fake
+  STORAGE_ENDPOINT: http://127.0.0.1:8390
+  R2_ACCESS_KEY_ID: postone-local
+  R2_SECRET_ACCESS_KEY: postone-local-only
+  R2_BUCKET: postone
+
 jobs:
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-
-    services:
-      postgres:
-        image: postgres:18.7
-        env:
-          POSTGRES_USER: postone
-          POSTGRES_PASSWORD: postone-ci
-          POSTGRES_DB: postone
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postone" --health-interval 5s --health-retries 10
-
-    env:
-      DATABASE_URL: postgres://postone:postone-ci@127.0.0.1:5432/postone
-      REDIS_URL: redis://127.0.0.1:6379
-      POSTONE_CONNECTOR: fake
-      NEXT_TELEMETRY_DISABLED: "1"
 
     steps:
       - uses: actions/checkout@v7
@@ -55,14 +52,37 @@ jobs:
       - name: Types
         run: pnpm typecheck
 
-      - name: Tests, with the fake connector
-        run: pnpm test
+      - name: Start PostgreSQL, Redis and storage
+        run: pnpm db:up
 
       - name: Database changes apply to an empty database
         run: pnpm db:migrate
+
+      - name: Tests, with the fake connector
+        run: pnpm test
+
+      - name: No double posts when a worker is killed and Redis is emptied
+        run: pnpm test:worker
 
       - name: Build the web app
         run: pnpm build
 
       - name: Build the worker
         run: pnpm worker:build
+
+      - name: Install the test browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: The whole app in a real browser
+        run: pnpm test:browser
+
+  server-image:
+    # The server runs this image, so a change that breaks it must be red here and not at the deploy.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build --tag postone:check .
+      - name: Build the backup image
+        run: docker build --tag postone-backup:check deploy/backup

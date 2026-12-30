@@ -1,0 +1,155 @@
+# PostOne on one small server: about 2 CPU and 4 GB memory (Architecture, section 11).
+# Only caddy is open to the internet. Settings are in .env and backup.env. How to use it: README.md.
+name: postone-live
+
+x-app: &app
+  image: ${POSTONE_IMAGE:?Set POSTONE_IMAGE in .env}:${POSTONE_TAG:?Set POSTONE_TAG in .env}
+  env_file: .env
+  environment: &app-environment
+    NODE_ENV: production
+    APP_URL: https://${DOMAIN:?Set DOMAIN in .env}
+    DATABASE_URL: postgres://postone:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/postone
+    ADMIN_DATABASE_URL: postgres://postone_admin:${ADMIN_DB_PASSWORD:?Set ADMIN_DB_PASSWORD in .env}@postgres:5432/postone
+    REDIS_URL: redis://redis:6379
+  networks: [inside, outside]
+  init: true
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  caddy:
+    image: caddy:2.11.9
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [inside, outside]
+    restart: unless-stopped
+    mem_limit: 128m
+    logging: *logging
+
+  web:
+    <<: *app
+    depends_on: &ready
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      # Only "does the web app answer?". The outside monitor watches /api/health, which also covers the worker.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    mem_limit: 768m
+
+  worker:
+    <<: *app
+    command: ["node", "--conditions=react-server", "dist/worker.mjs"]
+    depends_on: *ready
+    healthcheck:
+      # The worker writes the time to the database every minute. Without this, a deploy looks good while it crashes.
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          const c = new (require('pg').Client)(process.env.DATABASE_URL);
+          c.connect().then(() => c.query("select 1 from heartbeat where name = 'worker' and at > now() - interval '3 minutes'"))
+          .then((r) => process.exit(r.rowCount ? 0 : 1), () => process.exit(1))
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 60s
+    # Longer than the longest send (25 minutes, for a big video), so the worker finishes its current post before it
+    # stops. Without a running send it stops at once.
+    stop_grace_period: 26m
+    mem_limit: 512m
+
+  # Runs once before web and worker start. If it fails, the old version keeps running.
+  migrate:
+    <<: *app
+    command: ["node", "dist/migrate.mjs"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    mem_limit: 256m
+
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: postone
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postone
+    volumes:
+      # PostgreSQL 18 keeps its data under /var/lib/postgresql/18, so the volume goes one level up.
+      - postgres-data:/var/lib/postgresql
+    networks: [inside]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postone -d postone"]
+      interval: 5s
+      retries: 20
+    shm_size: 128m
+    stop_grace_period: 60s
+    restart: unless-stopped
+    mem_limit: 768m
+    logging: *logging
+
+  redis:
+    image: redis:8.12.2
+    # Keep jobs on disk, and never drop them when the memory is full.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    networks: [inside]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: 256m
+    logging: *logging
+
+  # Every night: an encrypted copy of the database in a separate R2 bucket.
+  backup:
+    build: ./backup
+    image: postone-backup:local
+    env_file: backup.env
+    environment:
+      PGHOST: postgres
+      PGUSER: postone
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [inside, outside]
+    init: true
+    restart: unless-stopped
+    mem_limit: 256m
+    logging: *logging
+
+networks:
+  inside:
+    internal: true # no way in or out to the internet
+  outside:
+
+volumes:
+  postgres-data:
+  redis-data:
+  caddy-data:
+  caddy-config:
