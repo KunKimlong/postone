@@ -12,8 +12,24 @@ export async function generateMetadata(): Promise<Metadata> {
 const safeNext = (next: string | string[] | undefined) =>
   typeof next === "string" && /^\/(app|admin)(\/[\w/-]*)?$/.test(next) ? next : "/app";
 
+/**
+ * An app wants to read this creator's posts and sent them here to log in first (MCP). After that they go back to the
+ * same question. Better Auth checks every value again, so a changed address does nothing.
+ */
+function backToApp(params: Record<string, string | string[] | undefined>): string | null {
+  if (!params.sig || !params.client_id) return null;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    // Its own marks for this page, and "ask to log in", which is done now.
+    if (key === "sig" || key === "exp" || key.startsWith("ba_") || key === "prompt") continue;
+    for (const v of [value ?? []].flat()) query.append(key, v);
+  }
+  return `/api/auth/oauth2/authorize?${query}`;
+}
+
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const next = safeNext((await searchParams).next);
+  const params = await searchParams;
+  const next = backToApp(params) ?? safeNext(params.next);
   if (await getCreator()) redirect(next);
   return <LoginForm next={next} />;
 }

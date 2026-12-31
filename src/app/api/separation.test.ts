@@ -20,7 +20,7 @@ type Handler = (request: Request, context: { params: Promise<Record<string, stri
 const METHODS = ["GET", "POST", "PATCH", "PUT", "DELETE"] as const;
 const here = import.meta.dirname;
 /** Open to people who aren't logged in, or with their own check that is tested elsewhere. */
-const OTHER = /^(auth|join|health|connect|admin)[\\/]/;
+const OTHER = /^(auth|join|health|connect|admin|mcp)[\\/]/;
 
 const routes = readdirSync(here, { recursive: true, encoding: "utf8" })
   .filter((f) => path.basename(f) === "route.ts" && !OTHER.test(f))

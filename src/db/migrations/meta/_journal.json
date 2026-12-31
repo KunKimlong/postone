@@ -36,6 +36,20 @@
       "when": 1798469158083,
       "tag": "0004_connect-tiktok",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798682817941,
+      "tag": "0005_connected-apps",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798683494592,
+      "tag": "0006_relationships-and-indexes",
+      "breakpoints": true
     }
   ]
 }

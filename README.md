@@ -11,6 +11,9 @@ choose. The plan, decisions and architecture are in the `Post-one-document` repo
 | Dashboard    | `/app`   | Invited creators: accounts, new post, posts, settings. In Khmer and English     |
 | Admin page   | `/admin` | Only Long, with a code from a phone app. It never shows a caption, file or link |
 
+Creators can also connect their own app to read and analyse their posts (MCP, `/api/mcp`, code in `src/core/apps`). It can
+only read. The address is in Settings. It needs https, or a program on the same computer.
+
 A **worker** runs next to the web app. It sends the posts, checks the results, tries again after a temporary problem,
 removes old files and sends the alerts.
 

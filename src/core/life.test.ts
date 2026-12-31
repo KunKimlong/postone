@@ -146,7 +146,7 @@ describe("deleting an account", () => {
         payerName: "Payer",
         amountCents: 900,
         paidUntil: new Date(),
-        recordedByUserId: "admin",
+        recordedByUserId: stays.userId,
       });
     }
     const waiting = await makePost({

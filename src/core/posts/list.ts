@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, gt, ilike, inArray, lt, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, ilike, inArray, lt, or, sql } from "drizzle-orm";
 import { UserError } from "@/core/user-error";
 import { db, schema } from "@/db";
 import type { PostsAnswer, PostView, SummaryAnswer, TargetStatus, TargetView } from "@/lib/api-types";
@@ -70,7 +70,39 @@ function withWords(workspaceId: string, words: string) {
   return or(ilike(post.caption, pattern), inArray(post.id, titled));
 }
 
-export async function listPosts(workspaceId: string, before: Date | null, words = ""): Promise<PostsAnswer> {
+/** When it was posted. Before that: the chosen time, or when the creator made the post. */
+export const postTime =
+  sql`coalesce(${postTarget.publishedAt}, ${postTarget.scheduledAt}, ${postTarget.createdAt})`.mapWith(
+    postTarget.createdAt,
+  );
+
+/** All of them must fit the same account of a post. */
+export type PostFilter = { platform?: Platform; status?: TargetStatus[]; from?: Date; to?: Date };
+
+function withFilter(workspaceId: string, { platform, status, from, to }: PostFilter) {
+  if (!platform && !status && !from && !to) return undefined;
+  const fitting = db()
+    .select({ id: postTarget.postId })
+    .from(postTarget)
+    .innerJoin(socialAccount, eq(socialAccount.id, postTarget.socialAccountId))
+    .where(
+      and(
+        eq(postTarget.workspaceId, workspaceId),
+        platform && eq(socialAccount.platform, platform),
+        status && inArray(postTarget.status, status),
+        from && gte(postTime, from),
+        to && lt(postTime, to),
+      ),
+    );
+  return inArray(post.id, fitting);
+}
+
+export async function listPosts(
+  workspaceId: string,
+  before: Date | null,
+  words = "",
+  filter: PostFilter = {},
+): Promise<PostsAnswer> {
   const rows = await db()
     .select()
     .from(post)
@@ -79,6 +111,7 @@ export async function listPosts(workspaceId: string, before: Date | null, words 
         eq(post.workspaceId, workspaceId),
         before ? lt(post.createdAt, before) : undefined,
         words ? withWords(workspaceId, words) : undefined,
+        withFilter(workspaceId, filter),
       ),
     )
     .orderBy(desc(post.createdAt))

@@ -94,10 +94,19 @@ describe("reset the password", () => {
     expect((await callAuth("/request-password-reset", { email: EMAIL })).status).toBe(200);
     await vi.waitFor(lastResetToken);
     const token = lastResetToken();
+    // An app that may read the posts. Whoever knew the old password may have let it in.
+    const [{ id: userId }] = await db().select().from(schema.user);
+    await db().insert(schema.oauthClient).values({ id: "a", clientId: "app", redirectUris: [] });
+    const now = new Date();
+    await db()
+      .insert(schema.oauthConsent)
+      .values({ id: "a", clientId: "app", userId, scopes: ["posts:read"], createdAt: now, updatedAt: now });
 
     expect((await callAuth("/reset-password", { token, newPassword: "short" })).status).toBe(400);
+    expect(await db().select().from(schema.oauthConsent)).toHaveLength(1);
     expect((await callAuth("/reset-password", { token, newPassword: "a new long password" })).status).toBe(200);
     expect(await hasSession(cookie)).toBe(false);
+    expect(await db().select().from(schema.oauthConsent)).toEqual([]);
     expect((await signIn(EMAIL)).status).toBe(401);
     expect((await signIn(EMAIL, "a new long password")).status).toBe(200);
 

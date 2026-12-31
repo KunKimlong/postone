@@ -100,6 +100,17 @@ export const legalEn = (o: Operator): LegalPages => ({
         ],
       },
       {
+        title: "AI apps that you connect",
+        blocks: [
+          {
+            p: "You can let an AI app of another company read your PostOne account. This is off until you tap Allow. The app can then read your posts (text, titles, times, links and results), the names of your connected accounts, and counts of your posts. It can't post, change or delete anything, and it doesn't get your email address, files or passwords.",
+          },
+          {
+            p: "What the app reads goes to that company, also outside Cambodia, and its own privacy policy applies. You can remove the app at any time under Settings. PostOne then stops at once, but can't delete what the app already read.",
+          },
+        ],
+      },
+      {
         title: "YouTube",
         blocks: [
           {

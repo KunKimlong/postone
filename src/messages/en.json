@@ -369,5 +369,26 @@
     "tiktok_not_approved": "TikTok hasn't approved PostOne yet. In the TikTok app, set your account to private, then post.",
     "tiktok_app_limit": "Too many people posted to TikTok through PostOne today. Choose a time tomorrow.",
     "youtube_app_limit": "Too many videos went to YouTube through PostOne today. Choose a time tomorrow."
+  },
+  "apps": {
+    "title": "Connect an AI app",
+    "intro": "Let the AI assistant that you already use read your posts and help you analyse them. For example: “Which day do I post most?” or “Why did my posts fail?”",
+    "only": "It can only read. It can’t post, change or delete anything.",
+    "step1": "Copy this address.",
+    "step2": "In your AI app, open its settings and add a connector (some apps call it “MCP server”). Paste the address there.",
+    "step3": "The app opens PostOne. Log in and tap Allow.",
+    "address": "Address for your AI app",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "onlyThisComputer": "This is a test address. Only an app on this computer can use it.",
+    "notPossible": "This works only when PostOne has a secure address (https).",
+    "connected": "Connected apps",
+    "since": "Since {date}",
+    "thisComputer": "A program on a computer",
+    "remove": "Remove",
+    "removeName": "Remove {name}",
+    "removeAsk": "{name} can’t read your posts any more. What it already read stays in that app.",
+    "removeYes": "Yes, remove",
+    "removed": "{name} is removed."
   }
 }

@@ -103,6 +103,15 @@ export type SummaryAnswer = {
   failed: number; // FAILED in the last 7 days
 };
 
+/** GET /api/apps: apps that may read this creator's posts (MCP). */
+export type AppsAnswer = {
+  /** What the creator gives to the app. Null: this server has no https. */
+  address: string | null;
+  onlyThisComputer: boolean;
+  apps: { id: string; name: string; site: string | null; since: string }[];
+};
+// DELETE /api/apps/[id]              the app can't read any more -> { ok: true }
+
 /** GET /api/me */
 export type MeAnswer = {
   name: string;

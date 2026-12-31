@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -291,6 +291,76 @@ test("without keys, YouTube and Facebook are still shown, and say what is missin
   await page.screenshot({ path: "test-results/accounts-without-keys.png", fullPage: true });
 });
 
+test("an app may read the posts only after the creator allows it, and the creator can remove it", async ({
+  page,
+  request,
+}) => {
+  // The real way needs a website for the app, so this one is written into the database.
+  await query(
+    `insert into oauth_client (id, client_id, name, redirect_uris, scopes, token_endpoint_auth_method, grant_types, response_types, require_pkce, created_at, updated_at)
+     values ('test', 'test-app', 'Test app', $1, $2, 'none', '{authorization_code,refresh_token}', '{code}', true, now(), now())`,
+    [[`${testEnv.APP_URL}/data-deletion`], ["posts:read", "offline_access"]],
+  );
+  await query("insert into oauth_client_resource (id, client_id, resource_id) values ('test', 'test-app', $1)", [
+    `${testEnv.APP_URL}/api/mcp`,
+  ]);
+  const verifier = "a-made-up-secret-that-is-long-enough-for-this-test";
+  const question = new URLSearchParams({
+    response_type: "code",
+    client_id: "test-app",
+    redirect_uri: `${testEnv.APP_URL}/data-deletion`,
+    scope: "posts:read offline_access",
+    resource: `${testEnv.APP_URL}/api/mcp`,
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "S256",
+  });
+  await english(page);
+  await page.goto(`/api/auth/oauth2/authorize?${question}`);
+  await expect(page).toHaveURL(/\/login\?/);
+  await page.getByLabel("Email").fill(CREATOR);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByRole("heading", { name: "Let this app read your posts?" })).toBeVisible();
+  await expect(page.getByText(`Test app wants to read your PostOne account: ${CREATOR}`)).toBeVisible();
+  mkdirSync("test-results/pages", { recursive: true });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.screenshot({ path: "test-results/pages/en-connect-app.png", fullPage: true });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(wide).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "Allow", exact: true }).click();
+  await expect(page).toHaveURL(/data-deletion\?.*code=/);
+
+  const code = new URL(page.url()).searchParams.get("code")!;
+  // The app has none of the creator's cookies.
+  const answer = await request.post("/api/auth/oauth2/token", {
+    form: {
+      grant_type: "authorization_code",
+      client_id: "test-app",
+      redirect_uri: `${testEnv.APP_URL}/data-deletion`,
+      resource: `${testEnv.APP_URL}/api/mcp`,
+      code_verifier: verifier,
+      code,
+    },
+  });
+  expect(answer.status(), await answer.text()).toBe(200);
+  const { access_token } = await answer.json();
+  const ask = () =>
+    request.post("/api/mcp", {
+      headers: { authorization: `Bearer ${access_token}`, accept: "application/json, text/event-stream" },
+      data: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_posts", arguments: {} } },
+    });
+  const read = await ask();
+  expect(read.status()).toBe(200);
+  expect(await read.text()).toContain(SECRET);
+
+  await page.goto("/app/settings");
+  await expect(page.getByLabel("Address for your AI app")).toHaveValue(`${testEnv.APP_URL}/api/mcp`);
+  await page.getByRole("button", { name: "Remove Test app" }).click();
+  await page.getByRole("button", { name: "Yes, remove" }).click();
+  await expect(page.getByText("Test app is removed.")).toBeVisible();
+  expect((await ask()).status()).toBe(401);
+});
+
 test("every page fits a small phone, in both languages", async ({ page }) => {
   await logIn(page, CREATOR);
   await expect(page).toHaveURL(/\/app$/);
@@ -308,7 +378,9 @@ test("every page fits a small phone, in both languages", async ({ page }) => {
       }));
       expect(wide, `${language} ${address} is too wide`).toBeLessThanOrEqual(0);
       // A missing text shows its key.
-      expect(text, address).not.toMatch(/\b(home|compose|posts|accounts|settings|site|pages|problems|reasons)\.\w+/);
+      expect(text, address).not.toMatch(
+        /\b(home|compose|posts|accounts|settings|site|pages|problems|reasons|apps)\.\w+/,
+      );
       const name = `${language}${address.replaceAll("/", "-")}`;
       await page.screenshot({ path: `test-results/pages/${name}.png`, fullPage: true });
     }

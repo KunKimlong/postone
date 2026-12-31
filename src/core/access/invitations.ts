@@ -110,13 +110,14 @@ export async function claimInvitation(input: {
       // Of two people who tap at the same time, only one gets a row back.
       const [invitation] = await tx
         .update(schema.invitation)
-        .set({ usedAt: now, usedByUserId: userId })
+        .set({ usedAt: now })
         .where(and(eq(schema.invitation.codeHash, hashCode(input.code)), isOpen()))
         .returning();
       if (!invitation) throw new InvitationError("invitationInvalid");
 
       const { email, role, trialDays } = invitation;
       await tx.insert(schema.user).values({ id: userId, name: input.name, email, role, language: input.language });
+      await tx.update(schema.invitation).set({ usedByUserId: userId }).where(eq(schema.invitation.id, invitation.id));
       await tx
         .insert(schema.account)
         .values({ id: randomUUID(), userId, accountId: userId, providerId: "credential", password });

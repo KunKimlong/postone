@@ -4,11 +4,16 @@ import { createHash } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { twoFactor } from "better-auth/plugins";
+import { jwt, twoFactor } from "better-auth/plugins";
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
+import { mcp } from "@better-auth/mcp";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { sendEmail } from "@/core/email";
 import { env } from "@/server/env";
+import { forgetApps } from "@/core/apps/apps";
+import { APP_LOGIN_SCOPES, appAddress, appsPossible } from "@/server/app-address";
 import { isHuman } from "@/server/human-check";
 import { visitorAddress } from "@/server/limits";
 import { log } from "@/server/log";
@@ -29,6 +34,22 @@ const PER_EMAIL: Record<string, { window: number; max: number }> = {
 // Only a hash, so Redis never holds an address.
 const emailKey = (path: string, email: unknown) =>
   `limit:${path}:${createHash("sha256").update(String(email).trim().toLowerCase()).digest("base64url")}`;
+
+/**
+ * Log in for apps that read a creator's posts (MCP, core/apps). An app says who it is with the address of a file on
+ * its own website, and Better Auth reads that file. Nobody can register an app here.
+ */
+const appPlugins = () => [
+  jwt({ disableSettingJwtHeader: true }),
+  mcp({
+    loginPage: "/login",
+    consentPage: "/connect-app",
+    resource: appAddress(),
+    scopes: APP_LOGIN_SCOPES,
+    grantTypes: ["authorization_code", "refresh_token"],
+  }),
+  cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
+];
 
 function create() {
   const { APP_URL, AUTH_SECRET } = env();
@@ -51,6 +72,8 @@ function create() {
         link.searchParams.set("token", token);
         await sendEmail("reset", user.email, language, { link: link.toString() });
       },
+      // Whoever knew the old password may have let an app in.
+      onPasswordReset: async ({ user }) => forgetApps(user.id),
     },
     user: {
       // input: false means nobody can change these through the log in API.
@@ -71,7 +94,8 @@ function create() {
         },
       },
     },
-    plugins: [twoFactor({ issuer: "PostOne" })],
+    disabledPaths: ["/token"], // the jwt plugin would give a signed session to the browser. Nothing here uses it
+    plugins: [twoFactor({ issuer: "PostOne" }), ...(appsPossible() ? appPlugins() : [])],
     rateLimit: {
       enabled: true,
       window: 60,

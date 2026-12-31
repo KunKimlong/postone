@@ -21,7 +21,7 @@ export const OPTIONS = {
   youtube: { title: "A title", privacy: "public", paidPromotion: false, madeForKids: false },
 } as const;
 
-type Creator = Awaited<ReturnType<typeof makeCreator>>;
+type Creator = Omit<Awaited<ReturnType<typeof makeCreator>>, "userId"> & { userId: string };
 
 /** A saved post with one target. Text for Facebook and Telegram, a video for TikTok and YouTube. */
 export async function makePost(

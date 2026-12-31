@@ -22,6 +22,7 @@ export const LIMITS = {
   connect: { window: 10 * MINUTE, max: 20 }, // calls the platform
   accountOptions: { window: MINUTE, max: 60 }, // calls the platform
   deleteAccount: { window: 15 * MINUTE, max: 10 }, // asks for the password
+  apps: { window: MINUTE, max: 60 }, // questions of a connected app, all apps of one creator together
   admin: { window: 10 * MINUTE, max: 60 }, // an invitation sends an email
 
   /** Per IP address: nobody is logged in yet. */

@@ -69,6 +69,25 @@
       "notAllowed": "This is not allowed. Reload the page and try again.",
       "somethingWrong": "Something went wrong. Try again.",
       "humanCheck": "We couldn't check that you are a person. Try again, or reload the page."
+    },
+    "app": {
+      "title": "Let this app read your posts?",
+      "asks": "{name} wants to read your PostOne account: {email}",
+      "can": "It can read",
+      "canPosts": "your posts: text, titles, times, links and results",
+      "canAccounts": "the names of your connected accounts",
+      "canNumbers": "how many posts you made, and when",
+      "cannot": "It can’t post, change or delete anything. It never sees your passwords.",
+      "leaves": "What it reads goes to that company, and its own privacy policy applies.",
+      "site": "Website of the app",
+      "sendsTo": "After this you go to",
+      "computer": "a program on this computer",
+      "careful": "Allow only if you started this yourself, in an app that you know.",
+      "allow": "Allow",
+      "deny": "Don’t allow",
+      "badTitle": "This doesn’t work any more",
+      "badText": "It took too long, or the app sent something wrong. Go back to the app and connect again.",
+      "home": "Go to PostOne"
     }
   }
 }

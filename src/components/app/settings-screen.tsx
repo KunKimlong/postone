@@ -5,6 +5,7 @@ import Link from "next/link";
 import { KeyRound, LogOut, ShieldCheck, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { BigButton, BigLink } from "@/components/actions";
+import { AppsSection } from "@/components/app/apps-section";
 import { Field } from "@/components/form";
 import { LanguageSwitch } from "@/components/language-switch";
 import { ProblemAlert } from "@/components/problems";
@@ -77,6 +78,7 @@ export function SettingsScreen({ me }: { me: MeAnswer }) {
       </Section>
       <LanguageSection onProblem={setProblem} />
       <PasswordSection />
+      <AppsSection />
       <DeleteSection onDeleted={() => setDeleted(true)} />
       <p className="flex flex-wrap gap-x-5 text-[15px]">
         {(["privacy", "terms"] as const).map((page) => (

@@ -7,3 +7,6 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 saveExact: true
+# The log in library and its parts must have the same version.
+overrides:
+  "@better-auth/oauth-provider": 1.7.30
