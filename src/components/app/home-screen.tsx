@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowRight, LayoutGrid, List, TriangleAlert } from "lucide-react";
@@ -14,10 +14,10 @@ import { panel, Screen, Section } from "@/components/section";
 import type { AccountsAnswer, PostsAnswer, PostView, SummaryAnswer, TargetStatus, TargetView } from "@/lib/api-types";
 import { isMoving } from "@/lib/post-actions";
 import { useLoad, type Loaded } from "@/lib/use-load";
+import { useLookAgain } from "@/lib/use-look-again";
 import { usePostView } from "@/lib/use-post-view";
 import { useWhen } from "@/lib/use-when";
 
-const LOOK_AGAIN_MS = 5_000;
 const SHOWN = 9;
 
 export function HomeScreen({ name }: { name: string }) {
@@ -26,18 +26,10 @@ export function HomeScreen({ name }: { name: string }) {
   const posts = useLoad<PostsAnswer>("/api/posts");
   const moving = posts.state.status === "ready" ? posts.state.data.posts.filter(isMoving) : [];
 
-  const isPosting = moving.length > 0;
   const { reload: reloadPosts } = posts;
   const { reload: reloadSummary } = summary;
-  useEffect(() => {
-    if (!isPosting) return;
-    const timer = setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      void reloadPosts();
-      void reloadSummary();
-    }, LOOK_AGAIN_MS);
-    return () => clearInterval(timer);
-  }, [isPosting, reloadPosts, reloadSummary]);
+  const look = useCallback(() => Promise.all([reloadPosts(), reloadSummary()]), [reloadPosts, reloadSummary]);
+  useLookAgain(moving.map((p) => p.id).join(), look);
 
   return (
     <Screen title={t("title", { name })} sub={<Numbers state={summary.state} />} wide>

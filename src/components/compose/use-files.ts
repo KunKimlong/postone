@@ -11,6 +11,8 @@ import type { Problem } from "@/platforms";
 
 export const MAX_PHOTOS = 35;
 const PHOTOS_AT_ONCE = 3;
+/** Each new number draws the whole form again, so not more often than this. */
+const PROGRESS_MS = 300;
 
 export type ChosenFile = {
   key: string;
@@ -56,6 +58,7 @@ export function useFiles() {
     async (key: string, blob: Blob, info: Parameters<typeof uploadFile>[1]) => {
       const r = running.current.get(key);
       if (!r) return;
+      let shownAt = 0;
       try {
         const mediaId = await uploadFile(blob, info, {
           signal: r.stop.signal,
@@ -63,7 +66,11 @@ export function useFiles() {
             r.mediaId = id;
             if (r.stop.signal.aborted) forgetUpload(id); // taken out at that very moment
           },
-          onProgress: (sent) => change(key, { sent }),
+          onProgress: (sent) => {
+            if (Date.now() - shownAt < PROGRESS_MS) return;
+            shownAt = Date.now();
+            change(key, { sent });
+          },
         });
         change(key, { state: "done", mediaId });
       } catch (e) {
@@ -112,7 +119,7 @@ export function useFiles() {
           setProblems((all) => [...all, { key: "photoUnreadable", values: { name: file.name } }]);
           continue;
         }
-        r.preview = URL.createObjectURL(photo.blob);
+        r.preview = URL.createObjectURL(photo.preview);
         change(entry.key, { state: "sending", preview: r.preview, bytes: photo.blob.size });
         await send(entry.key, photo.blob, {
           kind: "photo",

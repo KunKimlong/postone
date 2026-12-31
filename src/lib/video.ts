@@ -8,11 +8,17 @@ export function readVideo(url: string): Promise<VideoInfo | null> {
     const el = document.createElement("video");
     el.preload = "metadata";
     el.muted = true;
+    const done = (info: VideoInfo | null) => {
+      el.onloadedmetadata = el.onerror = null;
+      el.removeAttribute("src"); // closes the video, so it doesn't stay in the memory
+      el.load();
+      resolve(info);
+    };
     el.onloadedmetadata = () => {
       const { videoWidth: width, videoHeight: height, duration: seconds } = el;
-      resolve(width > 0 && height > 0 && Number.isFinite(seconds) && seconds > 0 ? { width, height, seconds } : null);
+      done(width > 0 && height > 0 && Number.isFinite(seconds) && seconds > 0 ? { width, height, seconds } : null);
     };
-    el.onerror = () => resolve(null);
+    el.onerror = () => done(null);
     el.src = url;
   });
 }

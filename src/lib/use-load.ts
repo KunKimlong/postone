@@ -12,7 +12,11 @@ export function useLoad<T>(path: string) {
 
   const reload = useCallback(async () => {
     try {
-      setState({ status: "ready", data: await api<T>(path) });
+      const data = await api<T>(path);
+      // The same answer again: nothing is drawn again.
+      setState((old) =>
+        old.status === "ready" && JSON.stringify(old.data) === JSON.stringify(data) ? old : { status: "ready", data },
+      );
     } catch (e) {
       setState((old) => (old.status === "ready" ? old : { status: "error", problem: problemOf(e) }));
     }

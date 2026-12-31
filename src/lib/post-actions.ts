@@ -50,9 +50,10 @@ export const isMoving = (post: PostView) =>
 export const isTryingAgain = (t: TargetView, now = Date.now()) =>
   t.status === "QUEUED" && t.runAt !== null && Date.parse(t.runAt) > now + 5_000;
 
-/** Newer answers replace older ones, newest post first. */
+/** Newer answers replace older ones, newest post first. The same list again if nothing is new, so nothing is drawn again. */
 export function mergePosts(old: PostView[], fresh: PostView[]): PostView[] {
   const byId = new Map(old.map((p) => [p.id, p]));
+  if (fresh.every((p) => JSON.stringify(byId.get(p.id)) === JSON.stringify(p))) return old;
   for (const p of fresh) byId.set(p.id, p);
   return [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }

@@ -11,10 +11,9 @@ import { Screen } from "@/components/section";
 import { api, problemOf } from "@/lib/api";
 import type { PostsAnswer, PostView } from "@/lib/api-types";
 import { isMoving, mergePosts } from "@/lib/post-actions";
+import { useLookAgain } from "@/lib/use-look-again";
 import type { Problem } from "@/platforms";
 import { PostCard } from "./post-card";
-
-const LOOK_AGAIN_MS = 5_000;
 
 /** `words`: only the posts with these words. Empty: all posts. */
 export function PostsScreen({ saved, words }: { saved: "now" | "later" | null; words: string }) {
@@ -46,29 +45,10 @@ export function PostsScreen({ saved, words }: { saved: "now" | "later" | null; w
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the state changes only after the answer
     void refresh();
-    const onReturn = () => document.visibilityState === "visible" && void refresh();
-    document.addEventListener("visibilitychange", onReturn);
-    return () => document.removeEventListener("visibilitychange", onReturn);
   }, [refresh]);
 
-  const moving = posts?.some(isMoving) ?? false;
-  useEffect(() => {
-    if (!moving) return;
-    // The next look starts after the last one ended, so slow answers don't pile up.
-    let timer: ReturnType<typeof setTimeout>;
-    let stopped = false;
-    const next = () => {
-      timer = setTimeout(async () => {
-        if (document.visibilityState === "visible") await refresh();
-        if (!stopped) next();
-      }, LOOK_AGAIN_MS);
-    };
-    next();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [moving, refresh]);
+  const moving = posts?.filter(isMoving) ?? [];
+  useLookAgain(moving.map((p) => p.id).join(), refresh);
 
   async function more() {
     if (!nextBefore) return;
