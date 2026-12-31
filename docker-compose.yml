@@ -1,10 +1,12 @@
 # PostgreSQL, Redis and file storage for building on your own computer. Open only to this computer.
 # Start: docker compose up -d     Stop: docker compose stop
+# They start again with Docker, unless you stopped them yourself.
 name: postone
 
 services:
   postgres:
     image: postgres:18.7
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postone
       POSTGRES_PASSWORD: postone-local-only
@@ -21,6 +23,7 @@ services:
 
   redis:
     image: redis:8.12.2
+    restart: unless-stopped
     # Same settings as the server (Architecture, section 11): keep jobs on disk, never drop them.
     command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
     ports:
@@ -35,6 +38,7 @@ services:
   # Stands in for Cloudflare R2. The keys are only for this computer.
   storage:
     image: chrislusf/seaweedfs:4.59
+    restart: unless-stopped
     command: ["mini", "-dir=/data", "-s3.port=8333"]
     environment:
       AWS_ACCESS_KEY_ID: postone-local

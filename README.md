@@ -25,11 +25,12 @@ copy .env.example .env.local     # then fill in AUTH_SECRET
 npx -y pnpm@12.29.0 db:up        # PostgreSQL on port 5440, Redis on 6390, file storage on 8390
 npx -y pnpm@12.29.0 db:migrate   # creates or updates the tables
 npx -y pnpm@12.29.0 invite you@example.com --admin   # prints a link to sign up
-npx -y pnpm@12.29.0 dev          # http://127.0.0.1:5000
+npx -y pnpm@12.29.0 build        # again after every change in the code
+npx -y pnpm@12.29.0 start        # http://127.0.0.1:5000
 npx -y pnpm@12.29.0 worker:dev   # in a second window: without it, nothing is sent
 ```
 
-Stop the databases with `docker compose stop`. They keep their data. `http://127.0.0.1:5000/api/health` says which parts
+The databases start again by themselves with Docker. Stop them with `docker compose stop`: they keep their data. `http://127.0.0.1:5000/api/health` says which parts
 answer. Emails are not sent: they are saved as files in `.data/emails`.
 
 **Invitations:** `pnpm invite name@example.com` gives a 14-day trial. Add `--trial-days 60` for the free beta.
@@ -73,19 +74,19 @@ tested with made-up answers, but not yet with a real key.
 
 ## Folders
 
-| Folder           | What                                                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| `src/app`        | Screens and API routes                                                                                         |
-| `src/core`       | Business rules. Screens, API routes and the worker call only this                                              |
-| `src/platforms`  | What TikTok, YouTube, Facebook and Telegram allow                                                              |
-| `src/connectors` | How we reach them: `tiktok/` and `fake/`. Only `tiktok/` knows TikTok's field names                            |
-| `src/worker`     | The worker                                                                                                     |
-| `src/db`         | Tables (`schema.ts`), database changes (`migrations/`) and the admin login's rights                            |
-| `src/server`     | Settings, logs, Redis, file storage, request limits (`limits.ts`) and the robot check. Server only             |
-| `src/messages`   | Every word on the screen, in Khmer and English                                                                 |
-| `src/cli`        | The invitation command                                                                                         |
-| `e2e`            | The browser test                                                                                               |
-| `deploy`         | The server: containers, HTTPS, deploy, backup and restore. **Start with [deploy/README.md](deploy/README.md)** |
+| Folder           | What                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `src/app`        | Screens and API routes                                                                                                    |
+| `src/core`       | Business rules. Screens, API routes and the worker call only this                                                         |
+| `src/platforms`  | What TikTok, YouTube, Facebook and Telegram allow                                                                         |
+| `src/connectors` | How we reach them: `tiktok/`, `youtube/`, `facebook/`, `telegram/` and `fake/`. Only `tiktok/` knows TikTok's field names |
+| `src/worker`     | The worker                                                                                                                |
+| `src/db`         | Tables (`schema.ts`), database changes (`migrations/`) and the admin login's rights                                       |
+| `src/server`     | Settings, logs, Redis, file storage, request limits (`limits.ts`) and the robot check. Server only                        |
+| `src/messages`   | Every word on the screen, in Khmer and English                                                                            |
+| `src/cli`        | The invitation command                                                                                                    |
+| `e2e`            | The browser test                                                                                                          |
+| `deploy`         | The server: containers, HTTPS, deploy, backup and restore. **Start with [deploy/README.md](deploy/README.md)**            |
 
 ## Checks
 
