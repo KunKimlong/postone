@@ -59,11 +59,27 @@ export function CreatorActions({ workspaceId, name }: { workspaceId: string; nam
         <>
           <label className="flex flex-col gap-1 text-sm font-semibold">
             Amount in US dollars
-            <input name="amount" type="number" min="0.01" step="0.01" required autoFocus className={adminInput} />
+            <input
+              name="amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              placeholder="0.00"
+              required
+              autoFocus
+              className={adminInput}
+            />
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold">
             KHQR reference from the bank
-            <input name="reference" required maxLength={100} autoComplete="off" className={adminInput} />
+            <input
+              name="reference"
+              placeholder="Copy it from the bank app"
+              required
+              maxLength={100}
+              autoComplete="off"
+              className={adminInput}
+            />
           </label>
         </>
       )}

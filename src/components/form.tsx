@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { cn } from "cn";
 
 export const inputClass =
-  "border-input bg-card focus-visible:border-ring focus-visible:ring-ring min-h-12 w-full rounded-lg border px-3.5 text-base outline-none focus-visible:ring-2";
+  "border-input bg-card placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring min-h-12 w-full rounded-lg border px-3.5 text-base outline-none focus-visible:ring-2";
 
 /** The real input lies over the whole tile, so every tap, key and screen reader works as usual. */
 export const coverInput =
@@ -26,7 +26,8 @@ export function Field({
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className={cn(inputClass, className)}
+        // The space around the placeholder: without it, the browser cuts off the lowest part of Khmer letters.
+        className={cn(inputClass, "placeholder:py-2", className)}
         {...input}
       />
       {hint && (
@@ -70,6 +71,91 @@ export function Choice({
         )}
       </span>
     </label>
+  );
+}
+
+/** On or off. The whole line can be tapped. */
+export function Switch({
+  label,
+  hint,
+  ...input
+}: { label: string; hint?: string } & Omit<React.ComponentProps<"input">, "type" | "id" | "role">) {
+  const id = useId();
+  return (
+    <label
+      htmlFor={id}
+      className="group has-focus-visible:ring-ring relative flex min-h-11 items-center justify-between gap-4 rounded-md py-1 has-focus-visible:ring-2"
+    >
+      <span className="flex min-w-0 flex-col">
+        <span className="text-sm font-semibold">{label}</span>
+        {hint && (
+          <span id={`${id}-hint`} className="text-muted-foreground text-sm">
+            {hint}
+          </span>
+        )}
+      </span>
+      <input
+        id={id}
+        type="checkbox"
+        role="switch"
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className={coverInput}
+        {...input}
+      />
+      <span
+        aria-hidden="true"
+        className="border-input bg-background group-has-checked:border-primary group-has-checked:bg-primary flex h-7 w-12 shrink-0 items-center rounded-full border-2 px-0.5"
+      >
+        <span className="bg-muted-foreground group-has-checked:bg-primary-foreground size-5 rounded-full transition-transform group-has-checked:translate-x-5" />
+      </span>
+    </label>
+  );
+}
+
+/** A question with its answers in a list that opens. Nothing is chosen until the creator chooses. */
+export function Dropdown<T extends string>({
+  label,
+  empty,
+  hint,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  empty: string;
+  hint?: string;
+  options: { value: T; label: string; disabled?: boolean }[];
+  value: T | "";
+  onChange: (value: T) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        onChange={(e) => onChange(e.target.value as T)}
+        className={inputClass}
+      >
+        <option value="" disabled>
+          {empty}
+        </option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value} disabled={o.disabled}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      {hint && (
+        <p id={`${id}-hint`} className="text-muted-foreground text-sm">
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { TIME_ZONE } from "@/lib/time";
 
 export const adminInput =
-  "h-10 rounded-lg border border-input bg-card px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
+  "h-10 rounded-lg border border-input bg-card px-3 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, dateStyle: "medium" });
 const timeFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, dateStyle: "medium", timeStyle: "short" });

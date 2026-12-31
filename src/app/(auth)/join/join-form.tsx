@@ -45,9 +45,18 @@ export function JoinForm({ code, email, passwordMin }: { code: string; email: st
       <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         {/* Lets the phone save the password together with the email. */}
         <input type="hidden" name="username" autoComplete="username" value={email} readOnly />
-        <Field label={t("join.name")} name="name" autoComplete="name" maxLength={100} required autoFocus />
+        <Field
+          label={t("join.name")}
+          placeholder={t("join.namePlaceholder")}
+          name="name"
+          autoComplete="name"
+          maxLength={100}
+          required
+          autoFocus
+        />
         <PasswordField
           label={t("password")}
+          placeholder={t("join.passwordPlaceholder")}
           name="password"
           autoComplete="new-password"
           min={passwordMin}

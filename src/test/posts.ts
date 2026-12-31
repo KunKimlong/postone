@@ -14,6 +14,7 @@ export const OPTIONS = {
     allowComments: false,
     allowDuet: false,
     allowStitch: false,
+    promotes: false,
     paidPromotion: false,
     ownBrand: false,
   },

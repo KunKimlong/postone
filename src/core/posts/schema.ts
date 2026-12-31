@@ -13,6 +13,7 @@ export const targetSchema = z.discriminatedUnion("platform", [
       allowComments: z.boolean(),
       allowDuet: z.boolean(),
       allowStitch: z.boolean(),
+      promotes: z.boolean().default(false),
       paidPromotion: z.boolean(),
       ownBrand: z.boolean(),
     }),

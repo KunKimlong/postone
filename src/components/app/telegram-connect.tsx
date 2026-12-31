@@ -36,6 +36,7 @@ export function TelegramConnect({ onConnected, onCancel }: { onConnected: () => 
       <Step number={1} text={t("telegramStep1")}>
         <Field
           label={t("telegramToken")}
+          placeholder="123456789:AAExample…"
           value={token}
           onChange={(e) => setToken(e.target.value)}
           autoFocus
@@ -45,6 +46,7 @@ export function TelegramConnect({ onConnected, onCancel }: { onConnected: () => 
       <Step number={2} text={t("telegramStep2")}>
         <Field
           label={t("telegramChat")}
+          placeholder="@mychannel"
           hint={t("telegramChatHint")}
           value={chat}
           onChange={(e) => setChat(e.target.value)}

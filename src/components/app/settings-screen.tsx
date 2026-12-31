@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { KeyRound, LogOut, ShieldCheck, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { BigButton, BigLink } from "@/components/actions";
 import { Field } from "@/components/form";
@@ -63,10 +64,12 @@ export function SettingsScreen({ me }: { me: MeAnswer }) {
         <p className="text-muted-foreground text-[15px] leading-relaxed">{access}</p>
         <div className="flex flex-wrap gap-2">
           <BigButton variant="outline" onClick={logOut}>
+            <LogOut aria-hidden="true" />
             {t("logOut")}
           </BigButton>
           {me.isAdmin && (
             <BigLink href="/admin" variant="outline">
+              <ShieldCheck aria-hidden="true" />
               {t("admin")}
             </BigLink>
           )}
@@ -141,10 +144,18 @@ function PasswordSection() {
   return (
     <Section title={t("password")}>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <Field label={t("currentPassword")} name="current" type="password" autoComplete="current-password" required />
+        <Field
+          label={t("currentPassword")}
+          placeholder={t("currentPasswordPlaceholder")}
+          name="current"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
         <Field
           label={t("newPassword")}
           hint={t("passwordHint")}
+          placeholder={t("newPasswordPlaceholder")}
           name="new"
           type="password"
           autoComplete="new-password"
@@ -156,7 +167,8 @@ function PasswordSection() {
         <p role="status" className="text-live text-[15px] font-semibold empty:hidden">
           {done && t("passwordDone")}
         </p>
-        <BigButton type="submit" variant="outline" className="self-start" disabled={busy}>
+        <BigButton type="submit" className="self-start" disabled={busy}>
+          <KeyRound aria-hidden="true" />
           {t("passwordSave")}
         </BigButton>
       </form>
@@ -192,6 +204,7 @@ function DeleteSection({ onDeleted }: { onDeleted: () => void }) {
         <form onSubmit={submit} className="flex flex-col gap-4">
           <Field
             label={t("deletePassword")}
+            placeholder={t("deletePasswordPlaceholder")}
             name="password"
             type="password"
             autoComplete="current-password"
@@ -201,6 +214,7 @@ function DeleteSection({ onDeleted }: { onDeleted: () => void }) {
           <ProblemAlert problem={problem} />
           <div className="flex flex-wrap gap-2">
             <BigButton type="submit" variant="destructive" disabled={busy}>
+              <Trash2 aria-hidden="true" />
               {t("deleteYes")}
             </BigButton>
             <BigButton variant="outline" onClick={() => setOpen(false)} disabled={busy}>
@@ -210,6 +224,7 @@ function DeleteSection({ onDeleted }: { onDeleted: () => void }) {
         </form>
       ) : (
         <BigButton variant="destructive" className="self-start" onClick={() => setOpen(true)}>
+          <Trash2 aria-hidden="true" />
           {t("deleteStart")}
         </BigButton>
       )}

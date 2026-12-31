@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { AuthProblem } from "./post";
 
+// placeholder:py-2: without it, the browser cuts off the lowest part of Khmer letters.
 const inputClass =
-  "h-12 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
+  "h-12 w-full rounded-lg border border-input bg-card px-3 text-base outline-none placeholder:py-2 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 
 export const textLink = "text-foreground font-semibold underline underline-offset-4";
 
@@ -48,6 +49,7 @@ export function Field({
 export function PasswordField(props: {
   label: string;
   hint?: string;
+  placeholder: string;
   name: string;
   autoComplete: string;
   min?: number;
@@ -66,6 +68,7 @@ export function PasswordField(props: {
           name={props.name}
           type={visible ? "text" : "password"}
           autoComplete={props.autoComplete}
+          placeholder={props.placeholder}
           minLength={props.min}
           maxLength={128}
           required

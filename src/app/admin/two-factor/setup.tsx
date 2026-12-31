@@ -64,7 +64,14 @@ export function TwoFactorSetup() {
         {setup ? (
           <label className="flex flex-col gap-1.5 text-sm font-semibold">
             Code from the app
-            <input name="code" inputMode="numeric" autoComplete="one-time-code" required className={adminInput} />
+            <input
+              name="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="123456"
+              required
+              className={adminInput}
+            />
           </label>
         ) : (
           <label className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -73,6 +80,7 @@ export function TwoFactorSetup() {
               name="password"
               type="password"
               autoComplete="current-password"
+              placeholder="Enter your password"
               required
               autoFocus
               className={adminInput}

@@ -24,6 +24,7 @@ import {
   PLATFORM_NAMES,
   PLATFORMS,
   RULES,
+  tiktokPromoMissing,
   type MediaInfo,
   type Platform,
   type PostingOptions,
@@ -51,6 +52,7 @@ function emptyTarget(platform: Platform): Target {
           allowComments: false,
           allowDuet: false,
           allowStitch: false,
+          promotes: false,
           paidPromotion: false,
           ownBrand: false,
         },
@@ -94,6 +96,7 @@ function NoAccounts() {
 
 function Form({ accounts, firstKind }: { accounts: AccountView[]; firstKind: PostKind }) {
   const t = useTranslations("compose");
+  const tProblems = useTranslations("problems");
   const router = useRouter();
   // Made once for this form. Sending twice, by a double tap or a lost answer, still saves one post.
   const [id] = useState(() => crypto.randomUUID());
@@ -158,10 +161,15 @@ function Form({ accounts, firstKind }: { accounts: AccountView[]; firstKind: Pos
     const options = allowed[a.id];
     return a.platform === "tiktok" && (!options || "key" in options);
   });
+  const promoMissing = picked.some((a) => {
+    const target = chosen[a.id];
+    return target.platform === "tiktok" && tiktokPromoMissing(target.options);
+  });
   const todo = [
     kind !== "text" && !own.length && t("todoFile"),
     own.length > 0 && own.some((f) => f.state !== "done") && t("todoUpload"),
     !picked.length && t("todoAccount"),
+    promoMissing && tProblems("tiktokPromoMissing"),
     (waitingForTikTok || picked.some((a) => problemsOf(a).length > 0)) && t("todoChoices"),
     timing === "later" && !fromLocalInput(time) && t("todoTime"),
   ].filter((x) => x !== false);

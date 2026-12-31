@@ -53,8 +53,21 @@ export function LoginForm({ next }: { next: string }) {
     return (
       <AuthCard title={t("login.title")}>
         <form key="password" onSubmit={submit} className="flex flex-col gap-4">
-          <Field label={t("email")} name="email" type="email" autoComplete="username" required autoFocus />
-          <PasswordField label={t("password")} name="password" autoComplete="current-password" />
+          <Field
+            label={t("email")}
+            placeholder="name@example.com"
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+            autoFocus
+          />
+          <PasswordField
+            label={t("password")}
+            placeholder={t("passwordPlaceholder")}
+            name="password"
+            autoComplete="current-password"
+          />
           <HumanCheck ref={human} />
           <ProblemText problem={problem} />
           <SubmitButton busy={busy}>{t("login.button")}</SubmitButton>
@@ -73,6 +86,7 @@ export function LoginForm({ next }: { next: string }) {
       <form key={step} onSubmit={submit} className="flex flex-col gap-4">
         <Field
           label={app ? t("code.label") : t("code.backupLabel")}
+          placeholder={app ? "123456" : "aB3dE-fG7hK"}
           name="code"
           inputMode={app ? "numeric" : "text"}
           autoComplete="one-time-code"

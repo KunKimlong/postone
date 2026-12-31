@@ -149,11 +149,35 @@ test("join, connect, upload and post now", async ({ page }) => {
   await expect(page.getByRole("checkbox", { name: /Fake Page 2/ })).toHaveCount(0);
 
   // Nothing is chosen for the creator.
-  const tiktok = page.getByRole("group", { name: "Who can see it on TikTok?" });
-  await expect(tiktok.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.getByText("This will be posted to the TikTok account Fake TikTok.")).toBeVisible();
+  const tiktok = page.getByLabel("Who can see it on TikTok?");
+  await expect(tiktok).toHaveValue("");
   await expect(page.getByRole("checkbox", { name: "Comment" })).not.toBeChecked();
   await expect(send).toBeDisabled();
-  await tiktok.getByRole("radio", { name: "Only me" }).click();
+
+  // TikTok's rules for advertising: a switch that is off, then at least one choice, and never "Only me" for a brand.
+  const promotes = page.getByRole("switch", { name: "This post promotes something" });
+  const own = page.getByRole("checkbox", { name: "Your brand" });
+  const brand = page.getByRole("checkbox", { name: "Branded content" });
+  const onlyMe = tiktok.getByRole("option", { name: "Only me" });
+  await expect(promotes).not.toBeChecked();
+  await expect(brand).toHaveCount(0);
+  await promotes.click();
+  await expect(page.getByText("You need to indicate if your content promotes").first()).toBeVisible();
+  await own.click();
+  await expect(page.getByText("labeled as “Promotional content”")).toBeVisible();
+  await brand.click();
+  await expect(page.getByText("labeled as “Paid partnership”")).toBeVisible();
+  await expect(page.getByText("labeled as “Promotional content”")).toHaveCount(0);
+  await expect(page.getByText("Branded Content Policy")).toBeVisible();
+  await expect(onlyMe).toBeDisabled();
+  await expect(page.getByText("Branded content visibility cannot be set to private.")).toBeVisible();
+  await brand.click();
+  await tiktok.selectOption({ label: "Only me" });
+  await expect(brand).toBeDisabled();
+  await promotes.click();
+  await expect(own).toHaveCount(0);
+
   await page.getByLabel("Title on YouTube").fill(`${SECRET} title`);
   await page
     .getByRole("group", { name: "Who can see it on YouTube?" })

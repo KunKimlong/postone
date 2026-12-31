@@ -75,6 +75,7 @@ export const fakeConnector: PublisherConnector = {
     if (platform !== "tiktok") return {};
     return {
       tiktok: {
+        nickname: "Fake TikTok",
         privacyOptions: ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"],
         maxVideoSeconds: 600,
         commentsOff: false,

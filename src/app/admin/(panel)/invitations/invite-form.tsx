@@ -56,7 +56,14 @@ export function InviteForm() {
       <form onSubmit={(e) => void create(e)} className="flex flex-wrap items-end gap-4">
         <label className="flex min-w-60 flex-1 flex-col gap-1.5 text-sm font-semibold">
           Email
-          <input name="email" type="email" required autoComplete="off" className={adminInput} />
+          <input
+            name="email"
+            type="email"
+            placeholder="name@example.com"
+            required
+            autoComplete="off"
+            className={adminInput}
+          />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
           Trial days

@@ -6,7 +6,7 @@ import type { MediaInfo, Platform, PlatformRules, PostingOptions, PostKind, Prob
 
 export * from "./types";
 export { facebookVideoType } from "./facebook";
-export { TIKTOK_PRIVACY } from "./tiktok";
+export { TIKTOK_PRIVACY, tiktokPromoMissing } from "./tiktok";
 export { isYouTubeShort, utf8Bytes } from "./youtube";
 
 export const RULES: { [P in Platform]: PlatformRules<P> } = {

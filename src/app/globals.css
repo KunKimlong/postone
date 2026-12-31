@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* PostOne has only light colours. Without this line, a computer in dark mode turns on the `dark:` styles, and white buttons become grey. */
+@custom-variant dark (&:is(.dark *));
+
 /* PostOne colours, from Post-one-document/brand/colors.css. Violet is the primary colour. */
 
 @theme inline {

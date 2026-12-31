@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Choice, Choices, Field } from "@/components/form";
+import { Choice, Choices, Dropdown, Field, Switch } from "@/components/form";
 import {
   facebookVideoType,
   isYouTubeShort,
@@ -66,9 +66,16 @@ export function TikTokFields({
 
   return (
     <div className="flex flex-col gap-5">
+      {allowed.nickname && (
+        <p className="text-[15px] break-words">
+          {t.rich("tiktokPostingTo", { name: allowed.nickname, b: (text) => <strong>{text}</strong> })}
+        </p>
+      )}
       {privacy.length ? (
-        <Choices
-          title={t("tiktokPrivacyTitle")}
+        <Dropdown
+          label={t("tiktokPrivacyTitle")}
+          empty={t("tiktokChoose")}
+          hint={options.paidPromotion ? t("tiktokPaidNotPrivate") : undefined}
           options={privacy.map((p) => ({
             value: p,
             label: t(`tiktokPrivacy.${p}`),
@@ -85,21 +92,37 @@ export function TikTokFields({
         <legend className="text-sm font-semibold">{t("tiktokAllow")}</legend>
         {allow}
       </fieldset>
-      <fieldset className="flex flex-col">
-        <legend className="text-sm font-semibold">{t("tiktokPromoTitle")}</legend>
-        <Choice
-          label={t("tiktokOwnBrand")}
-          hint={t("tiktokOwnBrandHint")}
-          checked={options.ownBrand}
-          onChange={(e) => set({ ownBrand: e.target.checked })}
+      <div className="flex flex-col">
+        <Switch
+          label={t("tiktokPromo")}
+          hint={t("tiktokPromoHint")}
+          checked={options.promotes}
+          onChange={(e) => set({ promotes: e.target.checked, ownBrand: false, paidPromotion: false })}
         />
-        <Choice
-          label={t("tiktokPaid")}
-          hint={t("tiktokPaidHint")}
-          checked={options.paidPromotion}
-          onChange={(e) => set({ paidPromotion: e.target.checked })}
-        />
-      </fieldset>
+        {options.promotes && (
+          <fieldset className="flex flex-col">
+            <legend className="sr-only">{t("tiktokPromo")}</legend>
+            <Choice
+              label={t("tiktokOwnBrand")}
+              hint={t("tiktokOwnBrandHint")}
+              checked={options.ownBrand}
+              onChange={(e) => set({ ownBrand: e.target.checked })}
+            />
+            <Choice
+              label={t("tiktokPaid")}
+              hint={t(options.privacy === "SELF_ONLY" ? "tiktokPaidNotPrivate" : "tiktokPaidHint")}
+              disabled={options.privacy === "SELF_ONLY"}
+              checked={options.paidPromotion}
+              onChange={(e) => set({ paidPromotion: e.target.checked })}
+            />
+          </fieldset>
+        )}
+        {(options.ownBrand || options.paidPromotion) && (
+          <p role="status" className="text-sm font-semibold">
+            {t(options.paidPromotion ? "tiktokLabelPaid" : "tiktokLabelOwn")}
+          </p>
+        )}
+      </div>
       <p className="text-muted-foreground text-sm leading-relaxed">
         {t.rich(options.paidPromotion ? "tiktokAgreePaid" : "tiktokAgree", {
           music: outside(MUSIC),
@@ -129,6 +152,7 @@ export function YouTubeFields({
     <div className="flex flex-col gap-5">
       <Field
         label={t("youtubeTitle")}
+        placeholder={t("youtubeTitlePlaceholder")}
         hint={t("youtubeTitleCount", { used: String([...options.title.trim()].length) })}
         value={options.title}
         onChange={(e) => set({ title: e.target.value })}

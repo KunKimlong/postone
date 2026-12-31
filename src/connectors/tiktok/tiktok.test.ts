@@ -53,6 +53,7 @@ function normal({ url, headers }: Call): Response {
   if (path.endsWith("/creator_info/query/")) {
     return ok({
       creator_username: "sokha",
+      creator_nickname: "Sokha Cooks",
       privacy_level_options: ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "SELF_ONLY"],
       max_video_post_duration_sec: 300,
       duet_disabled: true,
@@ -212,6 +213,7 @@ describe("the saved permission", () => {
 describe("what the account allows", () => {
   it("only 'Only me' before TikTok's approval, everything after it", async () => {
     expect((await tiktok.getOptions(account)).tiktok).toMatchObject({
+      nickname: "Sokha Cooks",
       privacyOptions: ["SELF_ONLY"],
       maxVideoSeconds: 300,
       duetOff: true,

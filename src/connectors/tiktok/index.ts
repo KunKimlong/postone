@@ -30,6 +30,7 @@ export const UPLOAD_ENDS_MS = 65 * MINUTE;
 const isApproved = () => env().TIKTOK_APP_APPROVED === "yes";
 
 type CreatorInfo = {
+  creator_nickname?: string;
   creator_username?: string;
   privacy_level_options?: string[];
   comment_disabled?: boolean;
@@ -137,6 +138,7 @@ export const tiktokConnector: PublisherConnector = {
       const all = r.privacy_level_options ?? [];
       return {
         tiktok: {
+          nickname: r.creator_nickname || undefined,
           privacyOptions: isApproved() ? all : all.filter((p) => p === "SELF_ONLY"),
           maxVideoSeconds: r.max_video_post_duration_sec,
           commentsOff: Boolean(r.comment_disabled),

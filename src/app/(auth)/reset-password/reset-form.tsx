@@ -46,6 +46,7 @@ export function ResetForm({ token, passwordMin }: { token: string; passwordMin: 
       <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         <PasswordField
           label={t("newPassword")}
+          placeholder={t("newPasswordPlaceholder")}
           name="password"
           autoComplete="new-password"
           min={passwordMin}

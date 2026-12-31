@@ -39,7 +39,15 @@ export function ForgotForm() {
   return (
     <AuthCard title={t("forgot.title")} text={t("forgot.text")}>
       <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <Field label={t("email")} name="email" type="email" autoComplete="username" required autoFocus />
+        <Field
+          label={t("email")}
+          placeholder="name@example.com"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          autoFocus
+        />
         <HumanCheck ref={human} />
         <ProblemText problem={problem} />
         <SubmitButton busy={state === "busy"}>{t("forgot.button")}</SubmitButton>

@@ -22,6 +22,7 @@ export type MediaInfo = {
 /** What a connected account allows right now. Only TikTok has any. */
 export type PostingOptions = {
   tiktok?: {
+    nickname?: string; // the newest name, so the creator sees which account it is
     privacyOptions: string[];
     maxVideoSeconds?: number;
     commentsOff: boolean;
@@ -36,6 +37,7 @@ export type TikTokOptions = {
   allowComments: boolean;
   allowDuet: boolean;
   allowStitch: boolean;
+  promotes: boolean; // the switch above the next two: at least one of them must then be chosen
   paidPromotion: boolean; // for another brand
   ownBrand: boolean; // for the creator's own business
 };

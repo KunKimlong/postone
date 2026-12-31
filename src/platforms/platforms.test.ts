@@ -29,6 +29,7 @@ const tiktok = (privacy: string, more: Partial<TikTokOptions> = {}) => ({
     allowComments: false,
     allowDuet: false,
     allowStitch: false,
+    promotes: false,
     paidPromotion: false,
     ownBrand: false,
     ...more,
@@ -55,6 +56,12 @@ describe("TikTok", () => {
 
   it("refuses paid promotion that only the creator can see", () => {
     expect(keys(checkTarget(tiktok("SELF_ONLY", { paidPromotion: true }), input()))).toEqual(["tiktokPaidPrivate"]);
+  });
+
+  it("asks what is promoted once the switch is on", () => {
+    expect(keys(checkTarget(tiktok("SELF_ONLY", { promotes: true }), input()))).toEqual(["tiktokPromoMissing"]);
+    expect(checkTarget(tiktok("SELF_ONLY", { promotes: true, ownBrand: true }), input())).toEqual([]);
+    expect(checkTarget(tiktok("FOLLOWER_OF_CREATOR", { promotes: true, paidPromotion: true }), input())).toEqual([]);
   });
 
   it("takes only videos for now", () => {
